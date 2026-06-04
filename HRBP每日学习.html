@@ -1,0 +1,1953 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HRBP 每日学习 · 寓言词卡 + 记忆曲线考试</title>
+
+    <!-- PWA：Web App Manifest -->
+    <link rel="manifest" href="manifest.json" />
+    <!-- iOS Safari 主屏添加支持 -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="HRBP学习" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+    <!-- 主题色（Android 浏览器地址栏） -->
+    <meta name="theme-color" content="#0ea5e9" />
+    <!-- PWA 描述 -->
+    <meta name="description" content="寓言词卡日推 + 艾宾浩斯记忆曲线复习考试，HRBP 专业知识内化工具" />
+    <style>
+        /* ============ 主题变量（沿用工作区风格） ============ */
+        :root {
+            --bg: #f4f6f9;
+            --card-bg: #ffffff;
+            --accent: #0ea5e9;
+            /* 蓝 */
+            --accent2: #6d52d8;
+            /* 紫 */
+            --accent-soft: #e8f4fd;
+            --accent2-soft: #eef2ff;
+            --text: #1e293b;
+            --text-soft: #475569;
+            --text-mute: #94a3b8;
+            --border: #e2e8f0;
+            --ok: #16a34a;
+            --ok-soft: #dcfce7;
+            --warn: #d97706;
+            --warn-soft: #fef3c7;
+            --err: #dc2626;
+            --err-soft: #fee2e2;
+            --radius: 16px;
+            --shadow: 0 4px 24px rgba(15, 23, 42, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Noto Serif SC', 'Songti SC', serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.75;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ============ 顶部导航 ============ */
+        .nav {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-inner {
+            max-width: 960px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            font-weight: 700;
+            font-size: 17px;
+            margin-right: auto;
+            background: linear-gradient(120deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            white-space: nowrap;
+        }
+
+        .tab-btn {
+            font-family: inherit;
+            font-size: 14px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-soft);
+            padding: 6px 14px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.18s;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(120deg, var(--accent), var(--accent2));
+            color: #fff;
+        }
+
+        .tab-btn .badge {
+            display: inline-block;
+            min-width: 18px;
+            padding: 0 5px;
+            margin-left: 5px;
+            font-size: 11px;
+            line-height: 18px;
+            border-radius: 999px;
+            background: var(--err);
+            color: #fff;
+            vertical-align: middle;
+        }
+
+        .tab-btn.active .badge {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* ============ 主体 ============ */
+        main {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 28px 20px 80px;
+        }
+
+        .view {
+            display: none;
+            animation: fade 0.3s;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        @keyframes fade {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        /* ============ 卡片通用 ============ */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+
+        .hero {
+            background: linear-gradient(160deg, var(--accent-soft) 0%, #f4f6f9 55%, var(--accent2-soft) 100%);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 26px 28px;
+            margin-bottom: 22px;
+        }
+
+        .hero h1 {
+            font-size: 22px;
+            margin-bottom: 6px;
+        }
+
+        .hero p {
+            color: var(--text-soft);
+            font-size: 14px;
+        }
+
+        .meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .pill {
+            font-size: 12px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid #cfe9fb;
+        }
+
+        .pill.purple {
+            background: var(--accent2-soft);
+            color: var(--accent2);
+            border-color: #ddd6fe;
+        }
+
+        .pill.gray {
+            background: #f1f5f9;
+            color: var(--text-soft);
+            border-color: var(--border);
+        }
+
+        .term-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .expert-line {
+            color: var(--text-mute);
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .section-label {
+            font-size: 12px;
+            letter-spacing: 2px;
+            color: var(--text-mute);
+            text-transform: uppercase;
+            margin: 22px 0 8px;
+            font-family: sans-serif;
+        }
+
+        .fable {
+            font-size: 16px;
+            color: var(--text);
+            white-space: pre-wrap;
+        }
+
+        .reveal {
+            margin-top: 18px;
+            padding: 18px 20px;
+            border-left: 4px solid var(--accent2);
+            background: var(--accent2-soft);
+            border-radius: 0 12px 12px 0;
+        }
+
+        .reveal .section-label {
+            margin-top: 0;
+        }
+
+        .reveal-text {
+            font-size: 15px;
+            color: var(--text-soft);
+        }
+
+        /* ============ 按钮 ============ */
+        .btn {
+            font-family: inherit;
+            font-size: 15px;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 24px;
+            cursor: pointer;
+            transition: all 0.18s;
+            background: linear-gradient(120deg, var(--accent), var(--accent2));
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(109, 82, 216, 0.25);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn.ghost {
+            background: #fff;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+        }
+
+        .btn.ghost:hover {
+            background: var(--accent-soft);
+            box-shadow: none;
+        }
+
+        .btn.small {
+            padding: 7px 14px;
+            font-size: 13px;
+            border-radius: 9px;
+        }
+
+        .btn.gray {
+            background: #f1f5f9;
+            color: var(--text-soft);
+        }
+
+        .btn.gray:hover {
+            background: #e2e8f0;
+            box-shadow: none;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        /* ============ 统计 / 进度 ============ */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 14px;
+        }
+
+        .stat {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px;
+            text-align: center;
+        }
+
+        .stat .num {
+            font-size: 30px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .stat .lbl {
+            font-size: 13px;
+            color: var(--text-mute);
+            margin-top: 2px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 9px 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            color: var(--text-mute);
+            font-family: sans-serif;
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        .tag {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        .tag.due {
+            background: var(--warn-soft);
+            color: var(--warn);
+        }
+
+        .tag.done {
+            background: var(--ok-soft);
+            color: var(--ok);
+        }
+
+        .tag.new {
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        /* ============ 考试 ============ */
+        .quiz-q {
+            font-size: 17px;
+            font-weight: 600;
+            margin: 6px 0 16px;
+        }
+
+        .opt {
+            display: block;
+            width: 100%;
+            text-align: left;
+            font-family: inherit;
+            font-size: 15px;
+            padding: 13px 16px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: #fff;
+            cursor: pointer;
+            transition: all 0.15s;
+            color: var(--text);
+        }
+
+        .opt:hover {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+        }
+
+        .opt.correct {
+            border-color: var(--ok);
+            background: var(--ok-soft);
+        }
+
+        .opt.wrong {
+            border-color: var(--err);
+            background: var(--err-soft);
+        }
+
+        .opt:disabled {
+            cursor: default;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 110px;
+            font-family: inherit;
+            font-size: 15px;
+            padding: 13px 16px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            resize: vertical;
+            color: var(--text);
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .feedback {
+            margin-top: 14px;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 14px;
+        }
+
+        .feedback.ref {
+            background: var(--accent2-soft);
+            border-left: 4px solid var(--accent2);
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: var(--border);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 22px;
+        }
+
+        .progress-bar>div {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            transition: width 0.3s;
+        }
+
+        /* ============ 日志 ============ */
+        .journal-item {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 12px;
+            background: #fff;
+        }
+
+        .journal-item .date {
+            font-size: 12px;
+            color: var(--text-mute);
+            font-family: sans-serif;
+        }
+
+        .journal-item .linked {
+            font-size: 12px;
+            color: var(--accent2);
+            margin-top: 4px;
+        }
+
+        .journal-item .body {
+            margin-top: 6px;
+            font-size: 14px;
+            white-space: pre-wrap;
+        }
+
+        .empty {
+            text-align: center;
+            color: var(--text-mute);
+            padding: 40px 10px;
+            font-size: 15px;
+        }
+
+        .hint {
+            font-size: 13px;
+            color: var(--text-mute);
+            margin-top: 8px;
+        }
+
+        code {
+            background: #f1f5f9;
+            padding: 1px 6px;
+            border-radius: 5px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+        }
+
+        pre {
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 16px;
+            border-radius: 12px;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        details {
+            margin-top: 14px;
+        }
+
+        summary {
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--accent);
+            padding: 6px 0;
+        }
+
+        /* ============ 响应式 ============ */
+        @media (max-width: 720px) {
+            .nav-inner {
+                padding: 10px 14px;
+            }
+
+            .brand {
+                width: 100%;
+                margin-bottom: 6px;
+            }
+
+            main {
+                padding: 20px 14px 70px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .term-title {
+                font-size: 23px;
+            }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #0f172a;
+            color: #fff;
+            padding: 12px 22px;
+            border-radius: 999px;
+            font-size: 14px;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s;
+            z-index: 100;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="nav">
+        <div class="nav-inner">
+            <span class="brand">HRBP 每日学习</span>
+            <button class="tab-btn active" data-view="learn">今日学习</button>
+            <button class="tab-btn" data-view="exam">复习考试 <span class="badge" id="examBadge"
+                    style="display:none"></span></button>
+            <button class="tab-btn" data-view="journal">工作日志</button>
+            <button class="tab-btn" data-view="progress">我的进度</button>
+            <button class="tab-btn" data-view="manage">内容管理</button>
+            <button class="tab-btn" data-view="guide">使用说明</button>
+        </div>
+    </nav>
+
+    <main>
+        <section class="view active" id="view-learn"></section>
+        <section class="view" id="view-exam"></section>
+        <section class="view" id="view-journal"></section>
+        <section class="view" id="view-progress"></section>
+        <section class="view" id="view-manage"></section>
+        <section class="view" id="view-guide"></section>
+    </main>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        /* ====================================================================
+         *  HRBP 每日学习工具  —  纯前端、零依赖、localStorage 持久化
+         * ==================================================================== */
+
+        /* ---------- 种子词卡库（20 张，覆盖五大领域，研究生水平） ----------
+         * 字段：id / field / term / expert / fable(寓言) / bridge(顿悟过渡)
+         *      / reveal(概念点破) / def(标准释义) / distractors(3干扰项)
+         *      / scenario + scOptions + scAnswer(场景题) / selfCheck(自评要点)
+         */
+        const SEED_CARDS = [
+            {
+                id: "psych-contract",
+                field: "组织行为学",
+                term: "心理契约",
+                expert: "Denise Rousseau（丹尼丝·卢梭）",
+                fable: "老木匠收下一个学徒。入门那天，师徒没立任何字据，只各自端了一碗茶。学徒心里悄悄认定：我尽心打磨手艺、扫院子、守夜，师父总会把那套祖传的开榫绝活传给我。师父心里也悄悄认定：我管他吃住、教他基本功，他自然会陪我到老、不另投他家。\n\n三年里，学徒做得比谁都勤，雕花到深夜。可师父始终没提那套绝活，反倒把它给了新来的远房侄子。学徒没有违反任何写在纸上的规矩——他工钱照领、活照干——但那天起，他扫院子的手慢了，雕花的心散了。师父很纳闷：明明什么都没少给他，人怎么就凉了？\n\n学徒最后离开时只说了一句：『您什么字据都没欠我，可您欠了我一个我以为我们都懂的约定。』",
+                bridge: "师父这才明白：真正绑住两个人的，从来不是那张没写下的纸，而是各自心里『我以为我们说好了』的那份默契——一旦它被打破，再齐全的明面待遇也补不回那份凉透的心。",
+                reveal: "这个寓言讲的是『心理契约』（Psychological Contract）。它指员工与组织之间，超出正式书面合同之外、彼此心照不宣的相互期望与义务信念。卢梭指出它分为交易型（看重薪酬、明确回报）与关系型（看重忠诚、发展、归属）。心理契约一旦被组织『违背』(breach)，即便正式合同毫发无损，也会引发信任崩塌、敬业度骤降乃至离职。对 HRBP 而言，许多『说不清的离职』根源不在薪资，而在这份隐形契约被打破。",
+                def: "员工与组织之间超出书面合同、彼此心照不宣的相互期望与义务信念。",
+                distractors: [
+                    "员工签署的具有法律效力的正式劳动合同条款总和。",
+                    "组织对外公开承诺的雇主品牌价值主张。",
+                    "员工之间私下达成的非正式互助约定。"
+                ],
+                scenario: "一名连续三年高绩效的核心员工，薪酬福利在团队中并不低，却在一次晋升评审中落选后迅速提离职，理由含糊。作为 HRBP，最应优先排查下列哪一项？",
+                scOptions: [
+                    "是否其书面劳动合同存在条款漏洞。",
+                    "其与组织间隐性的发展期望是否被打破（心理契约违背）。",
+                    "其薪酬是否低于市场分位。",
+                    "其考勤记录是否异常。"
+                ],
+                scAnswer: 1,
+                selfCheck: [
+                    "是否点出『超出书面合同』『隐性/心照不宣』这一核心特征",
+                    "是否区分了交易型与关系型两种类型",
+                    "是否说明『违背』会导致信任与敬业度下降",
+                    "是否联系到 HRBP 实务（解释非薪资型离职）"
+                ]
+            },
+            {
+                id: "job-crafting",
+                field: "工业与组织心理学",
+                term: "工作重塑",
+                expert: "Amy Wrzesniewski（艾米·瑞兹尼斯基）",
+                fable: "医院里有两位清洁工，干的是同一份活、领同一份钱。第一位每天按清单擦完地板就走，问他做什么，他说：『扫地的。』第二位却总在病房多留几分钟——她记得哪间病房的老人喜欢把窗帘拉开看树，会顺手帮昏迷病人换个角度让阳光照到脸，会在家属憔悴时多说一句『他今天气色好些了』。她的岗位说明书上没有任何一条写着这些。\n\n有人问她图什么，她说：『我不只是在擦地，我是在帮这些人好起来的那一环。』她没换工作，没加薪，却把同一份『扫地』的活，亲手改造成了一份她愿意为之早起的事业。",
+                bridge: "你慢慢会发现：两人的岗位一模一样，差别全在第二位悄悄给自己的工作动了手脚——她重新划定了任务的边界、重新定义了和病人的关系、也重新讲述了这份工作对她意味着什么。",
+                reveal: "这个寓言讲的是『工作重塑』（Job Crafting）。瑞兹尼斯基与达顿提出，员工会自发地从三个维度改造自己的工作：任务重塑（增减或调整任务内容）、关系重塑（改变与他人互动的方式与对象）、认知重塑（重新定义工作的意义）。它是一种自下而上的主动行为，能显著提升工作意义感、敬业度与留任意愿。对 HRBP，与其只靠自上而下重新设计岗位，不如赋能员工在边界内自我重塑。",
+                def: "员工自发从任务、关系、认知三个维度主动改造自己工作内容与意义的行为。",
+                distractors: [
+                    "管理者自上而下对岗位职责进行的正式再设计。",
+                    "企业为降本而进行的岗位合并与裁撤。",
+                    "员工通过培训提升技能以胜任更高岗位的过程。"
+                ],
+                scenario: "团队中一名资深员工岗位无法晋升、薪酬已到带宽上限，但仍希望保持其投入度。HRBP 可建议的最契合干预是？",
+                scOptions: [
+                    "强制轮岗到另一部门。",
+                    "支持其在现岗位进行任务、关系与认知层面的工作重塑。",
+                    "直接给予一次性奖金。",
+                    "降低其工作量以示关怀。"
+                ],
+                scAnswer: 1,
+                selfCheck: [
+                    "是否点明这是员工自下而上、主动发起的行为",
+                    "是否列出任务/关系/认知三个维度",
+                    "是否说明其对意义感与敬业度的提升作用",
+                    "是否区别于管理者主导的岗位再设计"
+                ]
+            },
+            {
+                id: "amo-model",
+                field: "人力资源管理",
+                term: "AMO 模型",
+                expert: "John Purcell / Peter Boxall（珀塞尔 / 博克索尔）",
+                fable: "村里要选人去挑水救火。第一个人有把子力气却不知道井在哪，空手转了一圈；第二个人知道井在哪、也有力气，却觉得『这火又不烧我家，凭啥我去』，磨蹭着没动；第三个人既有力气、又认得路、还一心想救乡邻——可村长把唯一的水桶锁在了仓库里，钥匙不给他。\n\n那场火，三个人谁都没救成。村长事后骂他们没用，一位老者摇头：『不是他们没用。一个缺本事，一个缺心气，一个缺的是你没给他那只桶。这三样，少一样，水就到不了火上。』",
+                bridge: "你品出来了：能不能把事干成，从来不是单看一个人行不行——得同时看他能不能干、愿不愿干、以及有没有人给他施展的机会，这三样缺一不可。",
+                reveal: "这个寓言讲的是『AMO 模型』。它认为员工绩效是三类因素共同作用的结果：Ability（能力——会不会）、Motivation（动机——愿不愿）、Opportunity（机会——有没有平台/资源参与）。三者构成乘法关系，任一项为零，绩效即归零。HRM 实践据此分三束：能力束（招聘、培训）、动机束（薪酬、认可）、机会束（授权、参与、信息共享）。HRBP 诊断绩效问题时，应分清究竟卡在哪一环，对症下药。",
+                def: "认为员工绩效由能力(Ability)、动机(Motivation)、机会(Opportunity)三者共同决定的人力资源管理模型。",
+                distractors: [
+                    "衡量企业资产、市场、组织三类资源的财务模型。",
+                    "评估培训效果的反应、学习、行为三层模型。",
+                    "描述需求层次的生理、安全、归属递进模型。"
+                ],
+                scenario: "某岗位员工普遍能力达标、也愿意干，但绩效迟迟上不去。按 AMO 模型，HRBP 最该检查的是？",
+                scOptions: [
+                    "再加强一轮技能培训（能力）。",
+                    "排查是否缺乏授权、资源或参与决策的机会（机会）。",
+                    "提高薪酬激励（动机）。",
+                    "更换该岗位人员。"
+                ],
+                scAnswer: 1,
+                selfCheck: [
+                    "是否准确写出 A/M/O 三个英文要素及含义",
+                    "是否说明三者是乘法（缺一即零）关系",
+                    "是否能对应到三束 HRM 实践",
+                    "是否能用于绩效问题的诊断定位"
+                ]
+            },
+            {
+                id: "construct-validity",
+                field: "人力测评与发展",
+                term: "构念效度",
+                expert: "Lee Cronbach / Paul Meehl（克隆巴赫 / 米尔）",
+                fable: "国王想挑出最『勇敢』的骑士，命人造了一杆秤。第一批应试者被要求举起最重的石头，谁举得最重谁就最勇敢。一位举不动石头却敢只身闯入狼群救孩子的青年落选了；一位四肢发达、却在战场上第一个逃跑的大力士却被封为勇士。\n\n几场仗打下来，那位『勇士』屡屡临阵脱逃，国王大怒。智者进言：『陛下的秤称的是力气，可您要找的是勇气。您量错了东西，自然挑错了人——这杆秤称得再准，称的也不是您心里那样东西。』",
+                bridge: "问题不在秤准不准，而在于：这杆秤量出来的，到底是不是国王真正想要测的那个『勇敢』——量具再精密，若量错了对象，结果就毫无意义。",
+                reveal: "这个寓言讲的是『构念效度』（Construct Validity）。它回答的核心问题是：一个测评工具是否真正测量了它声称要测量的那个抽象心理构念（如勇气、领导潜质、责任心），而非别的东西。克隆巴赫与米尔提出，需通过聚合效度（与同类构念测量相关）与区分效度（与不同构念测量不相关）来检验。它不同于信度（测得稳不稳）——一个工具可以很稳定地测错东西。HRBP 选用人才测评工具时，必须追问：它测的，真的是我要的那个素质吗？",
+                def: "测评工具是否真正测量了它声称要测量的那个抽象心理构念的程度。",
+                distractors: [
+                    "测评工具在多次重复施测下结果是否稳定一致的程度。",
+                    "测评题目数量是否足够覆盖考试大纲的程度。",
+                    "测评结果能否被受测者理解和接受的程度。"
+                ],
+                scenario: "某公司用一套『反应速度测试』来选拔『领导潜质高』的管培生，多年后发现入选者领导表现并不突出。最可能的问题是？",
+                scOptions: [
+                    "测试的信度（稳定性）不足。",
+                    "测试缺乏构念效度——它没真正测到『领导潜质』。",
+                    "样本量太小。",
+                    "题目太难。"
+                ],
+                scAnswer: 1,
+                selfCheck: [
+                    "是否抓住『是否测到了它声称要测的构念』这一核心",
+                    "是否能与信度（稳定性）区分开",
+                    "是否提及聚合效度 / 区分效度",
+                    "是否联系到测评工具选用的实务追问"
+                ]
+            },
+            {
+                id: "psych-safety",
+                field: "领导力与组织发展",
+                term: "心理安全感",
+                expert: "Amy Edmondson（艾米·埃德蒙森）",
+                fable: "两支登山队各自向顶峰进发。A 队的队长说：『谁要是路上掉链子、说错话、看错了方向，回去都给我记过。』于是队员个个噤声，明明看到前方裂缝，谁也不敢喊停，怕被当成怯懦添乱——直到一名队员踩进暗缝。\n\nB 队的队长则说：『谁发现不对劲，哪怕只是一点担心，立刻喊出来，喊错了也是功劳。』于是有人喊『这片雪好像松了』，有人承认『我刚才看错了等高线』。他们停下、绕行、纠错，吵吵嚷嚷却一个不少地登了顶。\n\n登顶那晚，B 队队长说：『我们走得慢，是因为每个人都敢开口。可正是这些「敢开口」，让我们活着站在了这里。』",
+                bridge: "你会发现两队差的不是能力，而是 B 队里每个人都笃信：我说出担心、承认错误、提出异议，不会被羞辱或惩罚——正是这份笃信，让团队的眼睛和耳朵都打开了。",
+                reveal: "这个寓言讲的是『心理安全感』（Psychological Safety）。埃德蒙森将其定义为：团队成员共享的一种信念，即在该团队中冒人际风险（如提问、承认错误、表达异议、寻求帮助）是安全的，不会因此被羞辱、排斥或惩罚。它是高绩效团队学习与创新的关键前提（谷歌『亚里士多德计划』验证其为团队效能首要因素）。注意它不等于『一团和气』，而是恰恰让坦诚冲突与试错成为可能。HRBP 在推动团队效能、变革与创新时，营造心理安全感是基础工程。",
+                def: "团队成员共享的、认为在团队中冒人际风险（提问、认错、异议）是安全的信念。",
+                distractors: [
+                    "员工在物理工作环境中免于人身伤害的安全保障。",
+                    "团队成员之间彼此关系融洽、从不发生冲突的状态。",
+                    "组织为员工提供的心理咨询与援助福利项目。"
+                ],
+                scenario: "一个技术团队会议上无人提出反对意见、错误总在事后才暴露。HRBP 协助提升团队效能，首要应着力于？",
+                scOptions: [
+                    "增加团队团建活动让大家更和气。",
+                    "营造心理安全感，使成员敢于提问、认错与表达异议。",
+                    "为团队增配心理咨询师。",
+                    "加强对会议纪律的处罚。"
+                ],
+                scAnswer: 1,
+                selfCheck: [
+                    "是否点明这是关于『冒人际风险是安全的』的共享信念",
+                    "是否列举提问/认错/异议/求助等具体风险行为",
+                    "是否区分它与『一团和气、无冲突』",
+                    "是否联系到团队学习、创新或变革的实务价值"
+                ]
+            },
+            {
+                id: "org-justice",
+                field: "组织行为学",
+                term: "组织公正",
+                expert: "Jerald Greenberg（杰拉尔德·格林伯格）",
+                fable: `镇上年底分粮，首领把最肥的肉、最好的粮都分给了自己的亲戚和亲信。其他人得到的只是边角料，连一句解释都没有。有人鼓起勇气去问分配的依据是什么，首领不耐烦地摆摆手：『我是首领，怎么分我说了算，你有什么好问的？』
+
+第二年春天，镇上号召大家修水渠增产。曾经最卖力的几个猎户扛着锄头去了，但挖到一半就散了——他们说：『去年流的汗全喂了别人家的粮仓，今年何必再卖力？』那些连解释都没要到的人，索性装病不下地。有人把本该交给镇上的猎物偷偷留了一部分，心里想的是：『反正分的时候也轮不到我，我何必全交？』
+
+粮食年年减产，首领百思不解：今年工钱照给、规矩照旧，怎么人心就散了呢？一位老猎户终于说了实话：『首领，我们计较的不是肉大肉小。我们计较的是——你连问一问我们、告诉我们一声「为什么这样分」的心思都省了。你不把我们当人看，我们又何必把你的事当自己的事？』`,
+                bridge: "你品出来了吗？首领亏欠的从来不是那几块肉，而是三样东西：结果的公平感、决策过程的透明感、以及被尊重的对待——这三样都塌了，再多工钱也买不回曾经的那份心甘情愿。",
+                reveal: "这个寓言讲的是『组织公正』（Organizational Justice）。格林伯格等学者将其拆解为三个维度：① 分配公正——人们对最终分配结果是否公平的感知（肉分得公平吗？）；② 程序公正——分配决策的过程是否透明、一致、可参与（为什么这样分？谁定的规则？）；③ 互动公正——在决策过程中，个体是否得到了尊重、有尊严的对待（你连解释都不给我）。哈佛研究显示，程序公正对员工信任感的解释力往往高于分配公正本身——人们可以接受对自己不利的结果，只要过程是公平的。HRBP 在推动薪酬改革、绩效分配、晋升评审时，除了设计好结果，更要把『过程如何沟通』『决策规则是否透明』『对落选者如何给予尊重』这三件事做到位。因为不是每一份不满都写在薪资条上——更多时候，它藏在那个没有被解释的'为什么'里。",
+                def: "员工感知到的分配、程序与互动三个层面的公平程度，影响其态度与行为。",
+                distractors: [
+                    "公司制定的法定薪酬结构表。",
+                    "市场上同行业薪酬的平均水平。",
+                    "员工之间的私人友谊网络。"
+                ],
+                scenario: "公司决定实施绩效奖金，但员工普遍抱怨评审流程不透明。HRBP 最先应着力改进的是？",
+                scOptions: [
+                    "提高奖金总金额。",
+                    "优化并公开绩效评分的决策流程，提升程序公正。",
+                    "严厉处罚抱怨者以维持秩序。",
+                    "增加团队建设活动。"
+                ],
+                scAnswer: 1,
+                selfCheck: [
+                    "是否区分分配/程序/互动三类公正",
+                    "是否说明程序公正如何影响接受度",
+                    "是否联系到激励与变革场景"
+                ]
+            },
+            {
+                id: "social-identity",
+                field: "组织行为学",
+                term: "社会认同理论",
+                expert: "Henri Tajfel（塔吉费尔）",
+                fable: `河边有两群渔夫，东湾的叫自己「深水帮」，西湾的叫自己「急流帮」。两帮渔夫都用同样的网、捕同样的鱼，但彼此看对方不顺眼。东湾的人说西湾的人蛮横、不讲规矩；西湾的人说东湾的人迂腐、装模作样。
+
+有位外来的商人提议两帮合并成立「大河渔业」，集中出货、统一议价，收入至少翻一番。第一场谈判会上，东湾的代表刚坐下就说：『合并可以，但得按我们的规矩来——我们在这条河上捕鱼的历史比你们早了十年。』西湾的代表立刻涨红了脸：『谁稀罕？我们去年一个人捕的鱼顶你们三个人的！』
+
+合并的事谈了三轮，越谈越僵。商人急得团团转，一位村里教书先生把他拉到一旁，指着两群渔夫说：『你看看他们每个人的眼神——他们争的不是捕鱼权，争的是「我是谁」。东湾这两个字，就是他们的半条命；你让他们放弃自己的名字合并成一个新名字，等于让他们否定自己。这比分钱难多了。』`,
+                bridge: "你看清楚了吗？他们争的不是利益，而是身份——那个由群体标签构成的「我们是谁」。群体边界一旦形成，人们会自动美化自己人、矮化外面人，然后所有合作谈判都变成了一场捍卫身份的战斗，而忘了最初的目标只是多捕鱼。",
+                reveal: "这个寓言讲的是『社会认同理论』（Social Identity Theory）。塔吉费尔通过经典的「最小群体实验」发现：即使把陌生人随机分成两组（没有任何利益冲突和历史恩怨），人们也会自动偏向自己组的成员。这说明人类的「内群体偏好」和「外群体贬损」是一种深层心理本能，而不只是利益驱动。组织中的部门墙、职能壁垒、工作室之间的「门户之见」背后，往往不是简单的利益之争，而是深层的身份认同在作祟——当你要求员工「放下部门成见、跨团队协作」时，你实际上在挑战他们内心深处的自我定义。HRBP 推动跨部门协作时，单纯的利益激励或领导指令往往不够，需要设计更高层级的「共同认同」：一个更宏大的使命、一个共同的外部挑战者、或通过跨群体深度接触来重新定义「我们」的范围。",
+                def: "个体部分自我来自于其所属群体的身份认同，群体认同影响态度与行为的理论。",
+                distractors: [
+                    "个人价值观完全独立于群体影响的观点。",
+                    "组织结构图中正式的等级关系。",
+                    "团队成员之间的技能互补性。"
+                ],
+                scenario: "两个部门因资源分配产生摩擦，信息不愿共享，HRBP 可优先采用何种举措？",
+                scOptions: [
+                    "加强两部门的共同目标与跨部门项目，培养共同认同。",
+                    "调整两部门的绩效考核到完全分离。",
+                    "裁撤一方以减少冲突。",
+                    "禁止成员跨部门交流以防信息泄露。"
+                ],
+                scAnswer: 0,
+                selfCheck: [
+                    "是否解释群体身份如何影响合作",
+                    "是否给出跨群体干预方向"
+                ]
+            },
+            {
+                id: "transformational",
+                field: "领导力与组织发展",
+                term: "转型型领导",
+                expert: "James MacGregor Burns / Bernard Bass（伯恩斯/巴斯）",
+                fable: `远洋船队里有两个船长。A 船长每天的工作是核对航线、检查补给、下达指令。船员们准时按命令干活，到了港口领了钱就散，从不主动多想一步。遇到风浪，大家也做分内的事，但没有人会多做一分钟。
+
+B 船长也是核对航线、检查补给、下达指令，但他还做四件 A 船长不做的事。第一，他每天早上站在甲板上，对着所有人说一遍他们要去的地方是什么样子——那个港口有多繁荣，他们的货会变成多少人的粮食——他说得眼里有光，像个探险者在描述宝藏。第二，他会在甲板上走来走去，记住每个船员的名字、家里几个孩子、最近学的结绳技术怎么样了。第三，他总在别人做完分内事后追加一句：『你还能做得更好——试试这样？』第四，他遇到危险从不往船舱里躲，总是站在最危险的地方亲自抓缆绳。
+
+风暴来了，A 船的船员按章程收帆、躲进船舱保命；B 船的船员却有人主动爬到桅杆顶端抢修，有人把自己的口粮分给体力不支的同伴，有人在狂风里吼着他们船长常说的那句话：『再撑一刻钟，港口就在前面！』
+
+风暴过后，A 船长自言自语：『我给他们的工钱一样多啊，凭什么 B 船的人愿意拼命？』`,
+                bridge: "差距就在这里：A 船长做的只是交易——你干活我给钱，银货两讫；B 船长做的却是四件超越交易的事——他用愿景点燃意义、用关怀建立联结、用挑战激发成长、用榜样赢得追随。这四件事跟钱无关，但它们能把「雇员」变成「追随者」。",
+                reveal: "这个寓言讲的是『转型型领导』（Transformational Leadership）。巴斯在其经典模型中将其拆解为四个维度——简称「4I」：①理想化影响——领导者以身作则、成为价值观的榜样（B 船长亲自抓缆绳）。②鼓舞人心的动机——用愿景和意义感激发追随者的内在动力（每天讲远方港口的故事）。③个性化关怀——关注每个个体的成长需要和独特处境（记住船员的名字和家里情况）。④智力激励——挑战下属超越现状、用新方法思考问题（「你还能做得更好」）。这与交易型领导（纯粹以奖惩交换为核心的领导方式）形成鲜明对比。HRBP 在做领导力发展项目时，不能只培训「管理技巧」——真正的领导力培养，是帮助管理者从「交易者」进化为「意义制造者」和「成长催化者」。",
+                def: "一种通过愿景、激励、关怀与挑战来激发追随者超常表现的领导风格。",
+                distractors: [
+                    "仅以薪酬和惩罚驱动员工行为的管理风格。",
+                    "强调严格流程与纪律的官僚式管理。",
+                    "只注重外部形象而忽视内部管理的风格。"
+                ],
+                scenario: "公司希望高级领导能在变革中更好带动团队，HRBP 的发展方案应重点培养？",
+                scOptions: [
+                    "转型型领导的愿景构建、个性化关怀与智力激励能力。",
+                    "只强化日常管理流程与报表能力。",
+                    "仅提供公共演讲培训。",
+                    "增发一次性现金奖励。"
+                ],
+                scAnswer: 0,
+                selfCheck: [
+                    "是否列出转型领导的关键维度",
+                    "是否说明其与交易型领导的区别",
+                    "是否给出发展建议的方向"
+                ]
+            },
+            {
+                id: "situational",
+                field: "领导力与组织发展",
+                term: "情境领导",
+                expert: "Hersey & Blanchard（赫赛/布兰查德）",
+                fable: `一位老匠人收了四个徒弟，他有一套祖传的教法——从第一天起就让所有人从磨刀开始，磨满三个月才能摸木头。
+
+大徒弟天生手巧、悟性高、也特别想学，三个月里每天磨刀磨得烦躁，明明天赋够看一遍就能上手，却硬被按在磨刀石旁浪费时间。等轮到他做正经活时，他已经快忘了为什么喜欢这门手艺，磨出来的第一把椅子歪歪扭扭——不是他做不好，是那股热情被磨没了。
+
+四徒弟手脚笨、胆子小、也不自信，同一个「磨三个月」的规矩对他倒是刚好——手把手的扎实基本功让他渐渐有了底气。可三个月后师父就撒手让他自由发挥，结果他慌了，对着木料不敢下第一刀，怕做坏了丢人。
+
+老匠人很困惑：『我这套方法教了一辈子，为什么同一个方法，有人教废了，有人教活了？』
+
+隔壁另一个木匠收了徒弟，却从不固定教法。他对大徒弟说：『你聪明，我示范一遍你就自己做，遇到卡住再来找我。』他对四徒弟说：『你慢热，我带你一起做三遍，每一步我做一步你做一步，等你有信心了自己来。』过了一年，这两个徒弟都成了能干的匠人。`,
+                bridge: "你看懂了吗？同样一把钥匙开不了所有的锁——最好的教法，从来不是教法本身有多高明，而是它是否刚好匹配了这个徒弟当前的能力和状态。能力的参差、心态的热冷，决定了你需要换不同的「领导方式」。",
+                reveal: "这个寓言讲的是『情境领导』（Situational Leadership）。赫赛和布兰查德的核心洞见是：不存在一个「最佳领导风格」——领导者应根据被领导者针对某项具体任务的「准备度」（Readiness，由能力 + 意愿两个维度构成）动态调整风格。四种基础风格：当能力低意愿弱时（R1），采用「指导式」——告诉你做什么、怎么做；当能力低意愿强时（R2），采用「教练式」——一边解释为什么这么教、一边给鼓励；当能力高意愿弱时（R3），采用「支持式」——不需要教技术，但需要参与、倾听和激发信心；当能力高意愿强时（R4），采用「授权式」——放手让你干，我只管结果。对 HRBP 而言，这个模型的关键不是记住四个象限，而是帮管理者建立一种「动态诊断」的肌肉记忆：在你对下属开口之前，先判断——他在这件事上的能力和意愿分别处于什么水平？然后选择匹配的风格，而不是用你最舒服的那一种。",
+                def: "一种强调领导风格应随被领导者能力与意愿变化而调整的领导理论。",
+                distractors: [
+                    "固定不变的领导风格理论。",
+                    "专注组织结构设计的理论。",
+                    "仅关注团队文化而不涉及个体差异的观点。"
+                ],
+                scenario: "新晋经理带领一支新团队，成员能力参差且动机不一。HRBP 在管理者培训中应强调？",
+                scOptions: [
+                    "教会经理评估成员的能力与意愿，并相应调整领导方式。",
+                    "要求经理一律采用授权式领导。",
+                    "让经理只关注流程而不涉及人际管理。",
+                    "立刻替换不配合的成员。"
+                ],
+                scAnswer: 0,
+                selfCheck: [
+                    "是否理解能力+意愿组成的成熟度概念",
+                    "是否说明四类基本领导风格",
+                    "是否能把情境评估转化为管理方法"
+                ]
+            },
+            {
+                id: "job-embeddedness",
+                field: "组织行为学",
+                term: "工作嵌入",
+                expert: "Mitchell et al.",
+                fable: `码头上两个装卸工，都嫌工钱低、活又累，嘴里天天说着要换个营生。阿海在这个码头干了十五年，家就在码头边上的巷子里，儿子跟码头主管的女儿是同班同学，每周末跟伙计们去茶馆打牌，丈母娘就住隔壁弄堂，今年重阳节还答应给码头上的老伙计们唱戏。每次动了走的念头，他就算了算：换个地方这些都没了——茶馆里没了自己的位子，儿子没了一起上学的小伙伴，丈母娘得走三条街才能见到女儿——算了，不动了。
+
+阿江在这个码头只干了半年，帐篷搭在码头上，没有家人没有朋友。他不满意随时可以走——背包一提，码头和火车站就是一个身位的距离。事实上他确实走了，连招呼都没打一个。
+
+码头主管后来跟人算账：阿海比阿江多骂了三倍的「想走」，却比阿江多干了十四年半。「有些人不走不是因为满意，」他琢磨过来，「是因为他已经被这张生活的大网缠得太紧了——每根丝都连着一个人、一个习惯、一段日复一日的日子。走，就等于把这所有的丝都剪断了。」`,
+                bridge: "看到没有？离职这件事，从来不只是「满意度」这一个变量——那些把一个人紧紧铆在岗位上的，可能是和同事的友谊、在团队里被认可的地位、习惯了的生活方式、甚至一个不愿失去的学区。这些看不见的「嵌入点」，比一份满意度问卷更能预测谁会走、谁会留。",
+                reveal: "这个寓言讲的是『工作嵌入』（Job Embeddedness）。米切尔等学者挑战了传统「满意度→离职」的单一漏斗模型，提出离职决策更多时候取决于一个人与工作/组织/社区的「嵌入程度」。它包括三个维度：①联系（Links）——与团队、导师、同事、社区建立的正式与非正式关系网络的密度；②适配（Fit）——个人的价值观、能力和生活方式与组织及社区的匹配程度；③牺牲（Sacrifice）——离开后需要放弃的物质利益和心理收益（原有地位、便利的通勤、熟悉的节奏、连带的社会关系等）。嵌入程度越高，即使满意度不高，离职阻力也越大。HRBP 在留任策略上因此多了一整套思路：不仅要提升满意度，还要主动编织「嵌入的网络」——导师制绑定高潜人才、创造跨层级的连接机会、让员工在组织中拥有「只有在这里才存在的身份」。",
+                def: "员工因与工作/社区的关系、适配与牺牲共同构成的嵌入程度。",
+                distractors: [
+                    "仅指员工的岗位满意度水平。",
+                    "指的是员工在工作中承担的嵌入式任务。",
+                    "描述公司技术系统的集成度。"
+                ],
+                scenario: "公司在高离职行业中希望提高关键岗位留任率，HRBP 可考虑哪一策略？",
+                scOptions: [
+                    "增强员工与组织与社区的联系，如导师制、员工活动与职业路径匹配。",
+                    "提高离职罚款以强制留任。",
+                    "降低薪酬以节约成本。",
+                    "缩短试用期以加速离职流程。"
+                ],
+                scAnswer: 0,
+                selfCheck: [
+                    "是否说明嵌入包含关系/适配/牺牲",
+                    "是否区别于满意度解释",
+                    "是否能提出可操作的留任策略"
+                ]
+            },
+            {
+                id: "po-fit",
+                field: "组织行为学",
+                term: "人-岗匹配（P-J / P-O Fit）",
+                expert: "Kristof-Brown 等",
+                fable: `镇上的铁铺和织坊同时缺人。管事的人图省事，把来应征的人按身高排了排，最高最壮的去了铁铺，稍矮些的去了织坊。
+
+被分到铁铺的那位原本是个绣娘，手指灵巧、眼力精细，拿起铁锤第一天就把虎口震出了血。她咬着牙抡了三个月锤子，打出来的铁器歪歪扭扭，连铁铺的学徒都笑话她。她没有偷懒，每天最早来最晚走——可她的每一滴汗水都用错了地方。
+
+被分到织坊的那位是个退伍的壮汉，织布机前的凳子他坐不住，耐心半根线都理不顺。线在他手里断了十七八次，烦了，一巴掌拍在织布机上，机架子裂了一道缝。管事的人骂他「态度不好」，可他满肚子的委屈是——你给我的是我天生干不了的事，我全身的力气用不上，你怪我不用心？
+
+只有那个真正会打铁的去了铁铺、真正会织布的去了织坊——这两人不用别人催，每天哼着小调干活，出的东西又快又好。
+
+镇上后来换了一位聪明的管事，他不再按身高分活，而是问每个人：『你最擅长什么？你最喜欢什么？』然后——把会打铁的放到铁铺、把会织布的放到织坊、把既不会打铁也不会织布但会算账的放到了账房。那年冬天，镇上第一次在工钱没涨的情况下，产量翻了倍。`,
+                bridge: "这个道理表面简单但做起来难：把对的人放错地方，他的努力会变成痛苦；把对的人放在对的地方，他的痛苦会变成生产力。决定绩效的，不仅是这个人「多努力」，更是这个人和这个位置的「匹配度」——能力匹配、性格匹配、价值观匹配，三者缺一不可。",
+                reveal: "这个寓言讲的是『人-岗匹配』和『人-组织匹配』。克里斯托夫-布朗等学者将匹配分解为：①P-J Fit（Person-Job Fit）——个人的知识技能能力（KSAs）是否满足岗位要求（需求-能力匹配），以及岗位是否提供个人想要的回报与成长（需求-供给匹配）。②P-O Fit（Person-Organization Fit）——个人的价值观、个性与组织文化、使命是否相容。P-J 匹配更多影响当下的胜任力和效率，P-O 匹配则更多影响长期的归属感、满意度与留任意愿。大量元分析证实，高匹配状态下的员工绩效、组织承诺和留任率均显著高于低匹配状态。对 HRBP 而言，这意味着一件事：招聘时不要只盯着简历上最亮眼的那一行，要追问「这个人的底层偏好和我们的土壤是否兼容」；调岗时不要只看资历和年限，要问「这个岗位的特质需求跟这个人的天然倾向是否对位」。",
+                def: "个人特质与岗位要求或组织价值观之间的一致性程度。",
+                distractors: [
+                    "一种只关注岗位描述的合规性检查。",
+                    "仅指员工在团队中的社交能力。",
+                    "只衡量候选人的学历背景。"
+                ],
+                scenario: "一位外企文化强烈的经理被调入一家高度本地化的团队后屡次冲突，HRBP 应先评估？",
+                scOptions: [
+                    "该经理的价值观是否与新组织文化匹配（P-O Fit）。",
+                    "该经理的办公设备是否合格。",
+                    "团队是否需要更多行政支持。",
+                    "取消该经理的管理权限。"
+                ],
+                scAnswer: 0,
+                selfCheck: [
+                    "是否能区分 P-J 与 P-O 两种匹配",
+                    "是否说明匹配对绩效与满意度的影响",
+                    "是否提出人岗匹配在调岗/招聘上的应用"
+                ]
+            },
+            {
+                id: "hpws",
+                field: "人力资源管理",
+                term: "高绩效工作系统（HPWS）",
+                expert: "多位 HRM 学者与实践者",
+                fable: `两间窑厂，一家叫「省窑」，一家叫「丰窑」，开在同一条河边，用的是一样的土，烧的是一样的砖。
+
+「省窑」的老板把账算得很精：招人只找最便宜的，不培训直接上工，每个工人每天定额六百块砖，少了扣钱，多了也不奖。工人每天机械地拌泥、拍砖、送窑，像流水线上的一个零件。偶尔有人提建议说「可否换一种泥浆配方让砖更坚固」，老板不耐烦地说：「砖又不是盖宫殿，能卖就行。」三年下来，成品率一直稳定在七成——三成是碎砖废砖，老板觉得这是「行业正常损耗」。
+
+「丰窑」的老板做法不同。他招人时要试工，挑那些眼神专注、手脚利落的人，进来后老师傅带三个月才独立上工。他给每个小组一定的自主权——用什么泥浆配方、怎么排班、怎么改进工序，小组自己商量。每月有质量奖，不只看数量，更看成品率。老板每个季度把利润按比例分给全组。有人提出改进泥浆的建议，老板不仅采纳了，还掏出半年奖金三成给了那个工人。
+
+第五年，省窑成品率还是七成，丰窑提到了九成五。「省窑」的工人换了一茬又一茬，来了走走了来；「丰窑」最早那批老工人，一个没走——他们还自发带了新徒弟，把自己摸索的经验一代代传下去。
+
+「省窑」老板终于坐不住了，问「丰窑」老板：你每月多发那么多钱给他们、还让他们自己琢磨配方，你成本比我高得多，怎么还能赚？「丰窑」老板笑了：「你算式里只有工钱和材料，没算三样东西——废品的损失、新人上手的成本、人和人之间互相教的知识。这些东西，是你省钱省出来的——你越省越赔。」`,
+                bridge: "关键就在这：省窑把每项投入拆开看，觉得「多花一分就亏一分」；丰窑却知道这些投入是一根绳上的结——你招了懂行的人，他才能在培训中吸收；他受了好的培训，才配得上给你提改进建议；你回应了他的建议并给了他分成，他才会把全副身心放在你的窑上。这些事，单做一件都没用，合在一起才产生乘数效应。",
+                reveal: "这个寓言讲的是『高绩效工作系统』（HPWS）。HRM 学界多年的实证研究发现一个关键规律：孤立的单一人力实践（比如只做高薪、只做培训）对组织绩效的提升效果微乎其微；真正带来质变的是多条实践的「协同组合」——选择性招聘保证人才入口质量→系统化培训将潜力转化为能力→授权机制让一线知识上浮→绩效导向的激励将个人目标与组织目标对齐→信息共享打破管理层与一线之间的信息壁垒。这五条实践形成一个闭环，缺一环则整体效率打折。HRBP 在诊断组织绩效问题时，不能头痛医头——如果只推培训而招聘标准不提高，培训效果会被稀释；如果只提薪酬而不给参与决策的渠道，激励效应会很快衰退。高绩效工作系统的核心思维是「系统工程」而非「单点优化」。",
+                def: "通过一组互补的人力资源实践协同作用以提升组织绩效的系统性框架。",
+                distractors: [
+                    "只是提高薪酬以追求绩效的单一做法。",
+                    "专指企业信息化改造项目。",
+                    "仅关注短期产出不考虑员工发展的策略。"
+                ],
+                scenario: "公司尝试用单一激励政策提升产能，但效果有限。HRBP 应优先考虑？",
+                scOptions: [
+                    "设计一套协同的人力实践组合（招聘-培训-授权-激励）。",
+                    "只把奖金翻倍。",
+                    "缩短员工休假时间以增加工作时间。",
+                    "外包全部生产环节。"
+                ],
+                scAnswer: 0,
+                selfCheck: [
+                    "是否说明 HPWS 的系统性与协同特征",
+                    "是否能给出实践要素的示例",
+                    "是否能把单点改进扩展为系统设计"
+                ]
+            },
+            {
+                id: "competency-model",
+                field: "人力资源管理",
+                term: "胜任力模型",
+                expert: "David McClelland（麦克利兰）",
+                fable: `老船长要退休了，接替他的是他最得意的大副。大副上任后第一件事，就是把团队里干活最猛的三个水手提拔成了小头目，因为他记得老船长说过「用人得挑最能干的」。
+
+三个月后，船队开始出问题。最能干的阿猛当了小头目后只会骂人——他自己力气大，看谁干活慢就嫌谁笨，把底下人骂得士气全无。最能干的阿灵当了小头目后把活儿全揽自己身上——他嫌分配任务比自己干还累，结果自己累倒不说，其他人没活干开始混日子。最能干的阿机倒是为人温和、沟通也不错，就是太温和了——别人说什么他都点头，起了争执他不敢拍板，最后小团队里各自为政。
+
+老船长在岸上听说了这些事，叹了口气把大副叫过来：『孩子，我那句「挑最能干的」少说了后半句——你得先搞清楚「这个位置上的能干」到底是什么。当头目需要的「能干」跟当水手需要的「能干」根本不是一回事。水手要的是力气和手艺，头目要的是分活公平、教人有耐心、吵起来能拍板。你把水手的标准用在头目上，你挑出来的就是一群不合格的头目和一群被浪费的好水手。』
+
+老船长拿出一个本子，上面写着每个关键岗位需要的几样关键特质，每一特质旁边都写着具体的行为——不是「有领导力」这样的大词，而是「在团队意见分歧时能听完各方后在五分钟内做出明确决定」。大副照着这本子重新选人，船队终于回到了正轨。`,
+                bridge: "你看出问题了吗？「能干」是一个空词，它什么都没告诉你。真正有用的是把「在这个岗位上的能干」拆解成一组具体的、可观察的、可复制的行为标准——然后用这把精准的尺子去量人，而不是凭感觉、凭印象、凭当下的业绩排名拍脑袋选人。",
+                reveal: "这个寓言讲的是『胜任力模型』（Competency Model）。麦克利兰在 1973 年发表了一篇影响深远的论文，核心论点就是：传统的智力测验和学校成绩并不能有效预测一个人在工作中的实际表现——真正有预测力的，是一组可观察的行为、技能和特质，即「胜任力」（Competency）。一套好的胜任力模型要满足三个标准：①行为化——不是「有责任心」这样的人格标签，而是「在截止日前 48 小时主动复查进度并在发现风险时通报相关方」这样的具体行为描述。②可分级——每个胜任力有清晰的行为等级锚点（从「需要改进」到「卓越榜样」），让不同的评估者用同一把尺子得出相近的判断。③与战略关联——胜任力项必须从组织的战略需求和岗位的核心挑战中导出，而不是照搬通用词典。HRBP 在构建人才选拔、绩效评估、培训发展体系时，胜任力模型是贯穿始终的「共同语言」——没有它，选人靠眼缘、评估靠感觉、培养靠运气。",
+                def: "用于描述岗位高绩效所需行为、技能与特质的模型。",
+                distractors: [
+                    "只是一套职位说明书的同义词。",
+                    "仅用来计算员工薪酬的财务模型。",
+                    "只关注员工个人喜好的模型。"
+                ],
+                scenario: "公司希望把某关键岗位的优秀表现复制到更多人，HRBP 首先应做什么？",
+                scOptions: [
+                    "构建该岗位的胜任力模型并据此招聘与培养。",
+                    "直接把现有员工的合同复制给新人。",
+                    "只靠高薪吸引候选人。",
+                    "忽视岗位差异统一管理。"
+                ],
+                scAnswer: 0,
+                selfCheck: [
+                    "是否说明胜任力用于招聘/培养/绩效",
+                    "是否区分其与职位说明书的差异"
+                ]
+            },
+            {
+                id: "360-feedback",
+                field: "人力测评与发展",
+                term: "360 度反馈",
+                expert: "多源反馈方法（实践者共识）",
+                fable: `镇上新来了一位评估师，号称「三百六十度无死角打分」。他把每个匠人的上级、同级、徒弟和顾客都找来，每人填一张表，算出总分进行排名。结果出来那天，整个匠人行会的氛围炸了锅。
+
+排名第一的是一位从不得罪人的老好人——他从不坚持己见、对谁都说好听的，但也没做过一件拿得出手的活。排名垫底的是一位手艺全市最佳但脾气倔的锻造师——徒弟怕他、同级烦他，但他的作品让顾客排着队预定。最诡异的是：他的徒弟们为了「出一口气」，集体给了他最低分；他的竞争对手趁机也打了满纸恶评。而他自己拿到报告后，愤怒地把纸摔在地上：「这是评分还是报仇？」
+
+评估师走后，镇上恢复了原来的评价方式——只由懂行的老匠人看作品说话。但他们也错过了一个机会：如果当初他们建立了匿名保护机制、清晰界定了评价维度、并且将反馈的目的明确为「帮你成长」而非「给你打分排名」，那些来自多个角度的声音本就是一份价值连城的镜子。`,
+                bridge: "360 度反馈是一面珍贵但易碎的镜子——它能照见一个人自以为看不到的盲区，但如果匿名保护不牢靠、评估维度太模糊、使用场景从「发展」滑向「惩罚」，这面镜子就会变成一把伤人的武器，折射出的不是真知，而是人际关系中的恩怨情仇。",
+                reveal: "这个寓言讲的是『360 度反馈』（360-Degree Feedback）。它是一种从上级、同级、下属、自评等多个来源收集行为评估信息的方法，其核心价值在于打破「只有老板说了算」的单一视角，还原一个人在组织中多面的影响力与行为表现。但学术研究和大量企业实践也揭示了它的「暗面」：如果反馈目的被设置为「用于晋升/薪酬决策」（管理目的）而非「用于个人发展」（发展目的），参与者就会出现策略性评分——下属打分讨好、同级打分报复、自评拉高分值。因此 HRBP 在推动 360 度反馈项目时，有三条生命线必须守住：①匿名性——评估者身份严格保密；②发展导向——反馈结果仅用于帮助被评估者制定个人发展计划，不与薪酬晋升挂钩；③后续支持——反馈后必须有教练或上级进行一对一解读和行动规划。缺少任何一条，360 度反馈的代价就会超过它的收益。",
+                def: "通过上级、同级、下属及自评等多方评价来评估个体行为与能力的测评方法。",
+                distractors: [
+                    "仅由直线经理单方面完成的绩效评估。",
+                    "基于在线测试的能力评估工具。",
+                    "一种强制性的职级晋升流程。"
+                ],
+                scenario: "公司尝试在中层开展 360 反馈，但参与者担心匿名性与后续用途。HRBP 最重要的先行举措是？",
+                scOptions: [
+                    "建立匿名保护与明确发展用途的沟通，确保反馈用于成长而非惩罚。",
+                    "立刻发布所有评价人的名单以示透明。",
+                    "强制所有人参与并要求写详细意见。",
+                    "把反馈结果直接用于晋升决定。"
+                ],
+                scAnswer: 0,
+                selfCheck: [
+                    "是否指出多源视角的价值与风险",
+                    "是否强调匿名与发展导向的重要性",
+                    "是否能给出实施前的关键控制措施"
+                ]
+            },
+            {
+                id: "criterion-validity",
+                field: "人力测评与发展",
+                term: "标准相关效度",
+                expert: "Frank Schmidt & John Hunter（施密特 & 亨特）",
+                fable: `国王下令选拔全国最聪明的人进入翰林院。大臣们费尽心力设计了一套「才智测评」——共十道难倒了全国九成九的人的考题。能答对八道以上者授「天才」称号、入翰林。三年后，国王发现一个令人尴尬的事实：这些「天才」们在翰林院里写的奏章平庸，做的决断犹豫，应对危机时常常手足无措。而曾有一个因两分之差落选的年轻人，在边城当了县令，十年间把一个穷县治理成了全国最富庶的州府。
+
+国王把大臣叫来质问：『你们这个考试，测出来的到底是聪明还是运气？出题难就算测到聪明了吗？一个人的聪明，跟他能不能把官当好是不是一回事？』大臣们面面相觑。
+
+直到一位老学者提出来一个简单的办法：把当年的考试成绩，和这些人后来三年内的实际政绩做个对比——如果高分的人政绩普遍好，说明考试有用；如果高分的人政绩参差不齐甚至有差劲的，说明考试是在测一个和做官八竿子打不着的东西。结果发现，考试成绩和实际政绩之间的关联度微乎其微。那套让九成九人做不出来的难题，测的不过是解谜的天赋——而治理一方需要的是判断力、协调力和在信息不足时做出决定的那份果断。这些，那十道难题一道都没涉及。`,
+                bridge: "注意这个关键逻辑：测评工具好不好，不是看它有多难、多精巧、多让人佩服——是看它的分数，能否预测你要的人在真实岗位上能不能做出你要的事。如果测出来的分数跟未来的绩效毫不相关，那这个测评即使再科学，对你也是一件昂贵的废品。",
+                reveal: "这个寓言讲的是『标准相关效度』（Criterion-Related Validity）。施密特和亨特通过数十年的元分析研究确立了不同测评工具的效度基准——他们发现一般认知能力测验的预测效度 r≈0.51，是所有单一测评指标中最高的。标准相关效度直接回答：这个测评工具的分数，能在多大程度上预测（或与同时测量的）外部关键标准相关？分为两种：①预测效度——先测，若干时间后再收集绩效数据，看两者之间的相关性（如招聘测试分数 vs 入职一年后绩效评分）；②同时效度——同时对一组在职员工施测并获取其当前绩效数据，看相关性。学术界一般以相关系数 r 表示效度大小，r>0.3 即可视为具有实际应用价值的预测力。HRBP 在选型测评工具时，不只要看供应商的 PPT 上「科学性」「权威性」的说辞，要直接追问：你们这个工具在我司同类岗位上，标准相关效度的实际数据是多少？拿给我看。",
+                def: "测评工具分数与外部表现标准之间相关性强弱的证据。",
+                distractors: [
+                    "测评工具在多次重复施测下的一致性（信度）。",
+                    "测评内容是否全面覆盖工作任务的程度（内容效度）。",
+                    "测评工具是否真正测量了所声称的心理构念（构念效度）。"
+                ],
+                scenario: "公司想用笔试测试来预测销售人员未来业绩，选择这套测试前最关键应确认哪项？",
+                scOptions: [
+                    "该测试与未来销售业绩的预测相关性（标准相关效度 r 值）。",
+                    "该测试内部题项之间的一致性（信度 Cronbach α）。",
+                    "该测试是否覆盖了销售岗位描述中所有职责条目（内容效度）。",
+                    "该测试是否被受测者认为公平合理（表面效度）。"
+                ],
+                scAnswer: 0,
+                selfCheck: [
+                    "是否区分预测效度与同时效度两种形式",
+                    "是否说明相关系数 r 的判断标准（r>0.3 有实用价值）",
+                    "是否能与信度、构念效度、内容效度区分开",
+                    "是否联系到测评工具选用时应向供应商追问的具体问题"
+                ]
+            },
+            {
+                id: "reliability-cronbach",
+                field: "人力测评与发展",
+                term: "信度（Cronbach α）",
+                expert: "Lee Cronbach（克隆巴赫）",
+                fable: `村里有一杆古老的铁秤。每天清晨，人们把同一袋粮食放上去——昨天这袋粮称出来是五十斤，今天是四十八斤，明天又是五十二斤。按理说这袋粮没动过，重量不该变。村人开始嘀咕：『这秤到底准不准？还是我们眼神不好？』
+
+老铁匠把秤拿去检查，发现秤杆上有道肉眼看不见的裂纹——温度一变，裂纹张合，秤星就漂了。他修好了裂纹，从那以后，同一袋粮每天称出来都是五十斤，分毫不差。
+
+但故事还没完。有人又提出质疑：『这秤称的是重量——可我们想知道的是这袋粮能不能当种子，长出来的苗壮不壮。这秤再稳，它称不出种子的生命力呀！』
+
+大家这才明白：秤稳不稳是一回事（信度），秤称的到底是不是你想称的东西是另一回事（效度）。一杆稳到极点的秤，如果没称对东西，它就是一件精密的错误工具。`,
+                bridge: "这里有两层误解需要厘清：第一，「稳不稳」是信度的事——同一袋粮次次称出一样的数，说明量具稳定；第二，「称对了没」是效度的事——你是不是在称你想称的那个东西。太多人把「很稳定」当成了「很有用」，但一杆永远偏三斤的秤，它越稳定，你错得越一致。",
+                reveal: `这个寓言讲的是『信度』（Reliability），具体以克隆巴赫 α 系数（Cronbach's α）为最常用的内部一致性指标。信度回答的核心问题是：「这个测评工具在多次测量中是否给出稳定一致的结果？」它关心的是测量的可靠性、可重复性——而不是测量是否正确（那是效度的事）。一个高信度的工具，就像那杆修好的铁秤，每次称同一袋粮都得出一致的读数。但正如寓言结尾揭示的关键陷阱：高信度 ≠ 高有效性——一杆永远偏三斤的秤，它越稳定，你错得越一致。对 HRBP 而言，在选用任何测评问卷或评估工具时，必须同时检查两项：它稳不稳（信度）？以及它测对了吗（效度）？太多失败的测评导入，都是因为只问了第一个问题而忽略了第二个。`,
+                def: "测评工具在重复施测或在内部题项间是否表现出一致性的指标（Cronbach α 为常用统计量）。",
+                distractors: [
+                    "测评是否能预测未来绩效（这是效度问题）。",
+                    "测评的题目是否容易理解。",
+                    "测评是否具有法律效力。"
+                ],
+                scenario: "某员工敬业度问卷多次测得结果波动很大，HRBP 应首先怀疑？",
+                scOptions: [
+                    "问卷的信度（内部一致性或稳定性）可能不足。",
+                    "员工的敬业度真实波动很大。",
+                    "样本量过大。",
+                    "公司位置不方便到达。"
+                ],
+                scAnswer: 0,
+                selfCheck: [
+                    "是否区分信度与效度",
+                    "是否说明 Cronbach α 的含义与用途",
+                    "是否点出「高信度≠高效度」的关键陷阱",
+                    "是否联系到测评工具同时检验信度与效度的实务要求"
+                ]
+            },
+            {
+                id: "succession-planning",
+                field: "人力资源管理",
+                term: "继任规划",
+                expert: "William Rothwell（罗斯韦尔）",
+                fable: `百年剧团里有一位首席琴师，技艺登峰造极，一双手能让琴弦唱出任何人的心事。他把自己全部的生命都押在了舞台上——没有妻子、没有徒弟、不教任何人，因为他认定「我的琴声独一无二，无人可替」。
+
+某个深秋的夜晚，他毫无征兆地倒下了。当晚的剧目是全城期待了半年的《霸王别姬》，所有的票都卖光了。团长急得团团转——剧团里不是没有会拉琴的人，但他们平时最多只在排练中接过他的琴，没有人完整地合过一次整出戏。临时拉上来的替补琴师手生、紧张，好几处高音拉呲了，观众在台下开始喝倒彩。
+
+那晚散了场，团长坐在空荡荡的剧场里，看着首席的位置上那把没人再能拉响的琴发呆。他想痛斥那位首席为什么不肯教徒弟，但他也知道——这不是他一个人的问题，是他这个做团长的，从来没有正正经经地想过：如果首席明天不在了，剧团是不是就只能停摆？他把继任当成「以后再说的事」，而这个「以后」来了，来得毫无防备。
+
+隔壁城市的另一个剧团十年间换了三位首席，每一次换人，演出一天都没停过。因为他们有个不成文的规矩：每一位首席琴师从任职那天起，就必须用三分之一的时间教一位「影子」——影子跟着排每场戏、替着演小场次、一年至少完整独立挑一次大戏。首席晋升和离职的前提，是他亲手带出的影子已经能顶他的位置。`,
+                bridge: "看到了吗？继任规划不是应急预案，它是让「关键岗位不可替代」这个风险从根源上消失的系统性做法。那位首席不愿意教徒弟是个问题，但更大的问题是：这个剧团从来没有让「培养替代者」成为一条制度、一种文化——他们把继任压在了个人的良心和慷慨上，而良心和慷慨是最不可靠的。",
+                reveal: "这个寓言讲的是『继任规划』（Succession Planning）。罗斯韦尔将继任规划从「为 CEO 找替代」的狭义理解拓展为一项系统性组织能力建设：它不是等到关键岗位出现空缺时的应急招聘，而是一条贯穿人才识别→能力评估→发展加速→岗位衔接的连续流水线。有效的继任规划需要三个支柱：①关键岗位的梳理——不是所有岗位都需要强继任规划，要识别那些一旦空缺会对业务造成重大影响的关键节点；②人才池的持续灌溉——用胜任力模型为标尺，在组织中持续发现和培育后备力量，而非试图为每个位置找「唯一的那个替代者」；③文化润滑——让现任者不把「被替代」视为威胁，而把「培养继任者」视为自己晋升的前提条件和领导力的体现。HRBP 在推动继任规划时，最大的障碍往往不在工具层面，而在于如何化解「谈论别人接替我」的心理阻抗——这需要通过制度设计和反复沟通，把继任从「敏感话题」变成「每个人都该做的事」。",
+                def: "识别并培养关键岗位后备人才，确保组织关键岗位有人可接替的系统性做法。",
+                distractors: [
+                    "一次性的招聘行动以填补空缺。",
+                    "仅仅把老员工固定在岗位上不允许离开。",
+                    "只关注短期绩效提升的措施。"
+                ],
+                scenario: "公司高管突然离职导致项目混乱，HRBP 后续首要补强的是？",
+                scOptions: [
+                    "建立并实施关键岗位的继任规划体系，含人才池培育与能力评估。",
+                    "临时招聘外部人员立即替代，恢复运转即可。",
+                    "解散相关团队，将业务分拆给其他部门。",
+                    "减少关键岗位数量以压缩人才断档风险。"
+                ],
+                scAnswer: 0,
+                selfCheck: [
+                    "是否说明继任规划是系统性流程而非一次性应急招聘",
+                    "是否提到关键岗位识别、人才池培育、胜任力标准三个支柱",
+                    "是否指出文化阻抗（现任者不愿被替代）是实施的最大挑战",
+                    "是否联系到 HRBP 的具体推动策略"
+                ]
+            },
+            {
+                id: "high-potential",
+                field: "人力资源管理",
+                term: "高潜力识别（HiPo）",
+                expert: "Lombardo & Eichinger（隆巴多 & 艾辛格）",
+                fable: `一位老园丁守护着一片珍贵的果林。每年秋天，他根据当年的收成选挑「状元树」——谁结的果子最多最甜，他就在那棵树的枝头系一条红绸带，意为「此树有前途」。
+
+十年过去了，园里挂着最多红绸带的树，恰恰也是长得最歪的。有两棵「状元树」仗着自己果实多、每年轻松达标，根系不再往下扎了，只在表层土壤里躺着吸养分；三棵「状元树」光顾着结果，树干越来越细，来了一场大风暴，其中两棵拦腰折断。
+
+老人的徒弟接手果园后，不再只看每年的果实，而是趴在每棵树根部看三样东西：根系的深度和广度（这棵树有没有在不断往下扎？）、树干的韧度（风吹来的时候它弯不弯？弯了能不能弹回来？）、以及过去几年的生长斜率（它不是今年结果多，而是年复一年在往上走还是在往下走？）。他在这片老林里标记了五棵新树——这几棵去年结的果不算最多，但它们根深、干韧、斜率好。五年后，这五棵树长成了整片林子里最高的那排。`,
+                bridge: "区别就在这里：老园丁用「当前的果实」定义潜力，他那些系红绸带的状元树只不过是当下的高产选手；徒弟用「根系的深度、树干的韧度和生长的斜率」来识别潜力——高潜力从来不是一个人当下的好成绩，而是他的底子、韧性和向上走的趋势决定了他能不能在下一个更高的生态位上站稳。",
+                reveal: "这个寓言讲的是『高潜力识别』（HiPo Identification）。隆巴多和艾辛格提出的「学习敏捷度」（Learning Agility）是衡量潜力的核心维度，它包含了四个子维度：①心智敏捷度——面对新问题时能否快速找到结构并形成判断，而不是依赖过往经验；②人际敏捷度——能否快速与不同背景的人建立有效的关系并影响他人；③结果敏捷度——在模糊和高压的环境中能否坚持交付结果并激励团队；④变革敏捷度——面对陌生或不适的情境时，能否调整自己的策略而非固守舒适区。这些维度与当前绩效存在关键区别：绩效衡量的是「在已知环境中使用已知技能的表现」，而潜力衡量的是「在未知环境中学习并适应新角色的速度」。大量研究显示，约 70% 的高绩效者并不具备高潜力——换句话说，如果你只按绩效排名挑后备干部，你有七成概率挑错了人。HRBP 在设计高潜人才识别机制时，必须引入当前绩效之外的第二套评估语言：包含学习敏捷度、领导潜质的行为面试和情境模拟，辅以多源评估和历史成长轨迹分析。",
+                def: "基于未来胜任力与发展潜质识别可能成为组织高级领导或关键岗位接班人的人才过程。",
+                distractors: [
+                    "仅指当前绩效排名靠前的员工。",
+                    "只是一种短期奖励机制。",
+                    "指员工的潜在客户资源。"
+                ],
+                scenario: "公司把当月业绩最高者直接列为高潜名单，但长期发现晋升后表现不达预期，HRBP 应如何改进识别机制？",
+                scOptions: [
+                    "引入学习敏捷度与领导素质等长期潜力指标，与当前绩效并用而非仅用业绩排名。",
+                    "提高当月业绩的权重，用更短周期的业绩衡量代替长期潜力评估。",
+                    "取消高潜项目，将资源平均分配给所有员工。",
+                    "改为只看员工司龄与学历背景决定高潜资格。"
+                ],
+                scAnswer: 0,
+                selfCheck: [
+                    "是否说明高绩效≠高潜力（约 70% 高绩效者不具备高潜力）",
+                    "是否列出学习敏捷度的至少两个子维度",
+                    "是否点明潜力衡量的是「在未知环境中学习与适应的速度」",
+                    "是否给出高潜识别机制的改进方向（行为面试/情境模拟/多源评估）"
+                ]
+            },
+            {
+                id: "goal-setting",
+                field: "组织行为学",
+                term: "目标设定理论",
+                expert: "Edwin Locke & Gary Latham（洛克与拉瑟姆）",
+                fable: `两位武士各自练习弓箭。第一位每天站在靶场，对着靶心射一百箭，累了也射、手酸了也射，他的信念是「天道酬勤，基数到了自然百发百中」。可他一年下来，命中率几乎没有提升——因为他的目标只是「多练」，他不知道每一箭偏在哪个方向、偏了多少、为什么偏。没有人告诉他，他也不知道该问谁。
+
+第二位武士请了一位老弓名师。第一天，名师没有让他射箭，而是问了他一句话：『你希望三个月后，你的弓箭达到什么水平？说具体。』武士想了想：『我想在百米外的移动靶上，十箭中至少七箭命中红心。』
+
+名师把这个目标拆成了每周的小目标：第一周，先练姿势——连续三十箭拉开后手臂不抖；第二周，在三十米固定靶上十箭中八箭；第三周，三十米移动靶上十箭中六箭……每周结束，名师都和他一起复盘：这周哪个目标达到了、哪个没达到、没达到的原因是瞄得不准还是手不够稳、下周要练什么才能补上那个短板。
+
+三个月后，这个武士在百米移动靶上十箭中了八箭。老名师说了一句让另一个武士想了一天的话：『你从来不是缺努力，你是缺一张地图——一张能让你知道此刻身在何处、要去哪里、以及差多远的地图。一旦有了这张图，你的每一滴汗都知道往哪里流。而如果没有这张图，你的每一滴汗都是乱流。』`,
+                bridge: "琢磨一下两位武士的差别：第一位只知道「努力」，但努力没有方向就是体能消耗；第二位有一个具体的、有挑战性的目标，而且这个目标被拆成了可执行的小目标、配上了定期的反馈——这让他每一次拉弓都能校准、每一次复盘都能看到进度条。目标不是挂在墙上的一句口号，它是你的导航仪和进度条。",
+                reveal: "这个寓言讲的是『目标设定理论』（Goal-Setting Theory）。洛克和拉瑟姆经过数十年的实证研究，提炼出目标影响绩效的四个核心机制：①目标引导注意力——一个明确的目标向大脑发出信号，告诉你「什么重要、什么可以暂时忽略」；②目标调动努力——目标难度与努力程度呈正相关，在可承受的范围内，挑战性越高，人的能量投入越强；③目标延长坚持——模糊目标容易让人在遇到第一道坎时就自我安慰「我已经尽力了」，而清晰目标让你在达标前始终处于未完成状态；④目标促进策略的唤醒——当旧方法不足以达到目标时，清晰的目标会迫使你寻找新方法、新策略。但洛克和拉瑟姆同时给出了三个边界条件：目标必须有承诺（员工必须真正认同而非被强加）、必须配反馈（没有反馈的目标就是一辆没有仪表盘的车）、任务复杂度不宜过高（对高度复杂或创造性的工作，不能用简单的数字目标粗暴替代）。HRBP 在推动绩效管理时，最常踩的坑不是目标设得不够高，而是目标设得不够具体、缺乏过程反馈节点、以及目标完全由上级下达而非与员工共同协商，导致「目标挂在墙上，行动还在原地」。",
+                def: "通过设定具体、有挑战性的目标并提供反馈来提升绩效的一套理论与实践。",
+                distractors: [
+                    "认为模糊目标更能激发创造力的观点。",
+                    "只靠金钱激励就能提升所有绩效的假设。",
+                    "把目标设定为随机的习惯。"
+                ],
+                scenario: "一个团队业绩连续两季停滞，管理者说「我每次都告诉他们要努力、好好干」，HRBP 希望用目标管理提升绩效，首要应该做？",
+                scOptions: [
+                    "与团队共同制定具体且具有挑战性的目标，并建立过程反馈节点。",
+                    "把「好好干」替换成更有力的口号，如「拼搏到底」。",
+                    "完全取消绩效目标以减轻员工负担，依赖员工自驱力。",
+                    "只做年终一次性评估，减少过程干预让员工自由发挥。"
+                ],
+                scAnswer: 0,
+                selfCheck: [
+                    "是否点明目标需满足「具体+有挑战性+配反馈」三个核心条件",
+                    "是否说明目标影响绩效的四个机制（注意力/努力/坚持/策略唤醒）",
+                    "是否指出目标设定理论的三个边界条件（承诺/反馈/任务复杂度）",
+                    "是否联系到 HRBP 实务中常见的坑（目标模糊/缺过程反馈/单方下达）"
+                ]
+            },
+            {
+                id: "engagement",
+                field: "组织行为学",
+                term: "员工敬业度",
+                expert: "William Kahn / Gallup 研究",
+                fable: `两座果园，隔着一条小溪。东园的园主每天日出就来到园子里，在他眼里这片果园不是树和果子，而是人——他记得每个采摘工的名字、谁家的孩子今年高考、谁最近手腕不太舒服该换个轻一点的篮子。他会在采摘时蹲下来和工人一起捡，看到谁挑出来烂果子太多就问一句「今天眼睛不舒服？去那边荫凉处歇会儿」，看到谁把果子擦得整整齐齐码得漂漂亮亮，就站在田埂上喊一声「老王你这箱果子摆得跟贡品似的！」。他每周五收工后拿出一刻钟，告诉大家这周哪一车的果子卖得最好、买的人说了什么夸奖的话——「那是你们摘的果子，人家坐了一千里地的火车来跟我说好吃」。
+
+西园的园主也天天来，但他从来不「下去」。他站在田埂上拿个本子记：张三迟到几分钟、李四少摘了几箱、王五聊天多长——然后月底对着本子扣钱。工人也准时来、准时走，干活的时候眼睛看着果树，心里默数着还有几个小时下班。偶尔有人想提个改进建议，看看园主的本子又把话吞了回去。
+
+两座园子的工钱一样、果子品种一样、甚至土质都比西园差那么一点点。可到了年底算账，东园的产量高出两成，损耗低了四成，让人更意外的是——东园的工人一个没走，西园那边却来了走、走了来地换了三轮。
+
+换工钱、换品种都容易，但东园有一样东西是西园永远换不来的——在那片园子里，每一个采摘工在下班回家后，脑子里偶尔还会跳出白天那些果子，想起那个站在田埂上的园主喊过他名字时，那种被看见、被重视的温暖。`,
+                bridge: "敬业度不是一份问卷上的分数，它是每天早上工人走进园子时眼睛里的那道光。这道光怎么来的？被记住名字、被肯定贡献、被告诉「你做的事有意义」、被分配到自己擅长的那份活——这几样加起来，叫「我对这片园子有感情」。有感情的人做事，跟领钱走人的人做事，是两种完全不同的生产效率。",
+                reveal: "这个寓言讲的是『员工敬业度』（Employee Engagement）。卡恩在 1990 年提出的奠基性框架将敬业定义为「员工在角色中全身心投入的自我」——包含了三个层面：①生理投入——实际上投入了多少身体能量和努力在你的工作上；②认知投入——你的头脑是否在思考如何把工作做得更好，而不仅仅是在执行指令；③情感投入——你是否对工作、同事和组织产生了正向的情感联结和归属感。盖洛普数十年的全球调研进一步将敬业度的驱动因子梳理为 12 个关键问题（Q12），其中排名前几位的问题并非「薪酬是否满意」，而是「我知道公司对我的期望吗」「我有做好工作所需的材料和设备吗」「在工作中我每天都有机会做我最擅长的事吗」「过去七天里我因工作出色而被表扬过吗」「我的主管或同事关心我的个人情况吗」。注意一个关键区分：敬业度≠满意度。满意的人可能是「舒服但不做事」的人，而敬业的人一定是「投入并主动创造价值」的人。HRBP 提升团队敬业度时，最有效的切入点不是薪酬改革，而是让管理者做好三件事：向员工清晰传达期望并提供资源、在日常工作中创造被认可和被看见的机会、给员工分配能发挥其优势的挑战性任务——这三件事的直接成本极低，但它们是敬业度最底层的燃料。",
+                def: "员工在工作中表现出的情感投入、认知关注与行为主动性的综合状态。",
+                distractors: [
+                    "员工对当前工作总体满意、无明显不满的心理状态（工作满意度）。",
+                    "员工完成规定任务所投入的努力程度（工作绩效）。",
+                    "员工因薪酬、福利而对组织产生的依附感（外在激励依赖）。"
+                ],
+                scenario: "公司发现核心团队离职率上升，但薪酬水平与市场持平，HRBP 最应优先关注哪个方向？",
+                scOptions: [
+                    "提高薪酬至市场 75 分位以留住核心员工。",
+                    "审视敬业度驱动因素：管理者行为、成长机会与日常认可机制是否到位。",
+                    "裁减边缘员工以提升整体薪酬竞争力。",
+                    "对所有员工开展满意度调查，以满意度评分高低确定留任优先级。"
+                ],
+                scAnswer: 1,
+                selfCheck: [
+                    "是否区分敬业度（投入/主动）与满意度（舒服但未必做事）的根本差别",
+                    "是否说明卡恩提出的生理/认知/情感投入三个层面",
+                    "是否指出盖洛普 Q12 中排名靠前的驱动因子不是薪酬而是期望清晰/认可/优势发挥",
+                    "是否给出 HRBP 提升敬业度的三个低成本高杠杆切入点"
+                ]
+            }
+        ];
+    </script>
+    <script>
+        // ===== Minimal SRS data layer (接手用最小实现) =====
+        const _INTERVALS = [1, 2, 4, 7, 15]; // days
+
+        function _todayISO() {
+            const d = new Date(); d.setHours(0, 0, 0, 0); return d.toISOString();
+        }
+        function _addDaysISO(iso, days) {
+            const d = new Date(iso); d.setDate(d.getDate() + days); d.setHours(0, 0, 0, 0); return d.toISOString();
+        }
+
+        function initStorage() {
+            if (!localStorage.getItem('hrbp_cards')) localStorage.setItem('hrbp_cards', JSON.stringify(SEED_CARDS));
+            if (!localStorage.getItem('hrbp_progress')) {
+                const cards = JSON.parse(localStorage.getItem('hrbp_cards') || '[]');
+                const prog = cards.map(c => ({
+                    cardId: c.id,
+                    stageIndex: 0,
+                    lastStudy: null,
+                    nextDue: _todayISO(),
+                    correctCount: 0,
+                    wrongCount: 0
+                }));
+                localStorage.setItem('hrbp_progress', JSON.stringify(prog));
+            }
+            if (!localStorage.getItem('hrbp_examLog')) localStorage.setItem('hrbp_examLog', JSON.stringify([]));
+            if (!localStorage.getItem('hrbp_journal')) localStorage.setItem('hrbp_journal', JSON.stringify([]));
+        }
+
+        function computeNextDue(stageIndex, fromISO) {
+            const idx = Math.max(0, Math.min(stageIndex, _INTERVALS.length - 1));
+            return _addDaysISO(fromISO || _todayISO(), _INTERVALS[idx]);
+        }
+
+        function getDueCards(asOfISO) {
+            const today = asOfISO || _todayISO();
+            const cards = JSON.parse(localStorage.getItem('hrbp_cards') || '[]');
+            const prog = JSON.parse(localStorage.getItem('hrbp_progress') || '[]');
+            const due = prog.filter(p => p.nextDue <= today);
+            return due.map(d => {
+                const card = cards.find(c => c.id === d.cardId);
+                return Object.assign({}, card, { progress: d });
+            });
+        }
+
+        function markStudied(cardId, correct) {
+            const prog = JSON.parse(localStorage.getItem('hrbp_progress') || '[]');
+            const entry = prog.find(p => p.cardId === cardId);
+            const today = _todayISO();
+            if (!entry) return false;
+            if (correct) {
+                entry.stageIndex = Math.min(entry.stageIndex + 1, _INTERVALS.length - 1);
+                entry.correctCount = (entry.correctCount || 0) + 1;
+            } else {
+                entry.stageIndex = Math.max(0, entry.stageIndex - 1);
+                entry.wrongCount = (entry.wrongCount || 0) + 1;
+            }
+            entry.lastStudy = today;
+            entry.nextDue = computeNextDue(entry.stageIndex, today);
+            localStorage.setItem('hrbp_progress', JSON.stringify(prog));
+            return true;
+        }
+
+        function exportState() {
+            return JSON.stringify({
+                cards: JSON.parse(localStorage.getItem('hrbp_cards') || '[]'),
+                progress: JSON.parse(localStorage.getItem('hrbp_progress') || '[]'),
+                examLog: JSON.parse(localStorage.getItem('hrbp_examLog') || '[]'),
+                journal: JSON.parse(localStorage.getItem('hrbp_journal') || '[]')
+            }, null, 2);
+        }
+
+        function importState(jsonStr) {
+            try {
+                const obj = typeof jsonStr === 'string' ? JSON.parse(jsonStr) : jsonStr;
+                if (obj.cards) localStorage.setItem('hrbp_cards', JSON.stringify(obj.cards));
+                if (obj.progress) localStorage.setItem('hrbp_progress', JSON.stringify(obj.progress));
+                if (obj.examLog) localStorage.setItem('hrbp_examLog', JSON.stringify(obj.examLog));
+                if (obj.journal) localStorage.setItem('hrbp_journal', JSON.stringify(obj.journal));
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        // 自动初始化（可由接手者移除或改为手动触发）
+        try { initStorage(); } catch (e) { console.warn('initStorage failed', e); }
+    </script>
+    <script>
+        /* ====================================================================
+         *  UI Controller — view-learn / view-exam / view-progress / tab 切换
+         * ==================================================================== */
+
+        /* ---------- 工具函数 ---------- */
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function showToast(msg, ms) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), ms || 2000);
+        }
+
+        function escHTML(s) {
+            const d = document.createElement('div');
+            d.textContent = s;
+            return d.innerHTML;
+        }
+
+        /* ---------- Tab 切换 ---------- */
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+                btn.classList.add('active');
+                const viewName = btn.dataset.view;
+                document.getElementById('view-' + viewName).classList.add('active');
+                if (viewName === 'learn') renderLearn();
+                if (viewName === 'exam') {
+                    // 考试进行中不重置，恢复已有进度
+                    if (examState && examState.currentIdx < examState.cards.length) {
+                        renderExamQuestion();
+                    } else {
+                        renderExam();
+                    }
+                }
+                if (viewName === 'progress') renderProgress();
+                if (viewName === 'journal') renderJournal();
+                if (viewName === 'manage') renderManage();
+                if (viewName === 'guide') renderGuide();
+            });
+        });
+
+        /* ---------- Badge 更新 ---------- */
+        function updateBadge() {
+            const due = getDueCards();
+            const badge = document.getElementById('examBadge');
+            if (due.length > 0) {
+                badge.textContent = due.length;
+                badge.style.display = 'inline-block';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        /* ==========================================================
+         *  view-learn  今日学习
+         * ========================================================== */
+        function renderLearn() {
+            const el = document.getElementById('view-learn');
+            const due = getDueCards();
+            const newCards = due.filter(c => c.progress.stageIndex === 0 && c.progress.correctCount === 0);
+            const reviewCards = due.filter(c => !(c.progress.stageIndex === 0 && c.progress.correctCount === 0));
+
+            const todayStr = new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
+
+            let html = `<div class="hero">
+                <h1>今日学习</h1>
+                <p>${todayStr}</p>
+                <div class="meta-row" style="margin-top:12px;margin-bottom:0">
+                    <span class="pill">新卡 ${newCards.length}</span>
+                    <span class="pill purple">复习 ${reviewCards.length}</span>
+                    <span class="pill gray">共 ${due.length} 张</span>
+                </div>
+            </div>`;
+
+            if (due.length === 0) {
+                html += `<div class="empty">今日无到期卡片，休息一下吧！</div>`;
+                el.innerHTML = html;
+                return;
+            }
+
+            function learnCardHTML(card) {
+                const isNew = card.progress.stageIndex === 0 && card.progress.correctCount === 0;
+                const stageNum = card.progress.stageIndex + 1;
+                const maxStage = _INTERVALS.length;
+                return `<div class="card" id="learn-card-${card.id}">
+                    <div class="meta-row">
+                        <span class="pill">${escHTML(card.field)}</span>
+                        <span class="pill ${isNew ? '' : 'purple'}">${isNew ? '新卡' : '复习'}</span>
+                        <span class="pill gray">阶段 ${stageNum}/${maxStage}</span>
+                    </div>
+                    <div class="term-title">${escHTML(card.term)}</div>
+                    <div class="expert-line">${escHTML(card.expert)}</div>
+
+                    <div class="section-label">寓 言</div>
+                    <div class="fable">${escHTML(card.fable)}</div>
+
+                    <button class="btn ghost small" onclick="toggleReveal('bridge-${card.id}')" style="margin-top:16px">展开 · 顿悟过渡</button>
+                    <div id="bridge-${card.id}" style="display:none" class="reveal">
+                        <div class="section-label">顿悟过渡</div>
+                        <div class="reveal-text">${escHTML(card.bridge)}</div>
+                    </div>
+
+                    <button class="btn ghost small" onclick="toggleReveal('reveal-${card.id}')" style="margin-top:10px">展开 · 概念点破</button>
+                    <div id="reveal-${card.id}" style="display:none" class="reveal">
+                        <div class="section-label">概念点破</div>
+                        <div class="reveal-text">${escHTML(card.reveal)}</div>
+                        <div class="section-label" style="margin-top:14px">标准释义</div>
+                        <div class="reveal-text" style="font-weight:600;color:var(--text)">${escHTML(card.def)}</div>
+                    </div>
+
+                    <div class="btn-row" style="margin-top:18px">
+                        <button class="btn small" onclick="learnDone('${card.id}', true)">已掌握</button>
+                        <button class="btn gray small" onclick="learnDone('${card.id}', false)">还需复习</button>
+                    </div>
+                </div>`;
+            }
+
+            if (newCards.length > 0) {
+                html += `<h2 style="font-size:16px;color:var(--text-soft);margin:20px 0 12px">新卡（${newCards.length}）</h2>`;
+                newCards.forEach(c => { html += learnCardHTML(c); });
+            }
+            if (reviewCards.length > 0) {
+                html += `<h2 style="font-size:16px;color:var(--text-soft);margin:20px 0 12px">复习卡（${reviewCards.length}）</h2>`;
+                reviewCards.forEach(c => { html += learnCardHTML(c); });
+            }
+
+            el.innerHTML = html;
+        }
+
+        function toggleReveal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.style.display = el.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function learnDone(cardId, correct) {
+            markStudied(cardId, correct);
+            const cardEl = document.getElementById('learn-card-' + cardId);
+            if (cardEl) {
+                cardEl.style.transition = 'opacity 0.35s, transform 0.35s';
+                cardEl.style.opacity = '0.35';
+                cardEl.style.transform = 'scale(0.97)';
+                setTimeout(() => {
+                    cardEl.style.display = 'none';
+                    // 更新 hero 区计数
+                    updateLearnCounts();
+                }, 400);
+            }
+            showToast(correct ? '已标记为掌握' : '已标记为需复习');
+            updateBadge();
+        }
+
+        function updateLearnCounts() {
+            const due = getDueCards();
+            const newCards = due.filter(c => c.progress.stageIndex === 0 && c.progress.correctCount === 0);
+            const reviewCards = due.filter(c => !(c.progress.stageIndex === 0 && c.progress.correctCount === 0));
+            const pills = document.querySelectorAll('#view-learn .hero .pill');
+            if (pills.length >= 3) {
+                pills[0].textContent = '新卡 ' + newCards.length;
+                pills[1].textContent = '复习 ' + reviewCards.length;
+                pills[2].textContent = '共 ' + due.length + ' 张';
+            }
+        }
+
+        /* ==========================================================
+         *  view-exam  复习考试（多题型引擎）
+         * ========================================================== */
+        let examState = null;
+
+        function renderExam() {
+            const el = document.getElementById('view-exam');
+            const due = getDueCards();
+
+            if (due.length === 0) {
+                el.innerHTML = `<div class="hero"><h1>复习考试</h1><p>暂无到期卡片</p></div>
+                    <div class="empty">所有卡片都已掌握，明天再来吧！</div>`;
+                return;
+            }
+
+            examState = {
+                cards: shuffleArray([...due]),
+                currentIdx: 0,
+                answered: [],
+                correctCount: 0,
+                totalCount: 0
+            };
+            renderExamQuestion();
+        }
+
+        function renderExamQuestion() {
+            const el = document.getElementById('view-exam');
+            const st = examState;
+
+            if (!st || st.currentIdx >= st.cards.length) {
+                renderExamResult();
+                return;
+            }
+
+            const card = st.cards[st.currentIdx];
+            const progress = (st.currentIdx / st.cards.length * 100).toFixed(0);
+
+            // 题型交替: 偶数题=概念选择, 奇数题=场景应用
+            const qType = st.currentIdx % 2 === 0 ? 'concept' : 'scenario';
+
+            let html = `<div class="hero">
+                <h1>复习考试</h1>
+                <p>第 ${st.currentIdx + 1} / ${st.cards.length} 题</p>
+            </div>
+            <div class="progress-bar"><div style="width:${progress}%"></div></div>`;
+
+            if (qType === 'concept') {
+                // 概念选择题: 给术语，选正确释义
+                const options = shuffleArray([
+                    { text: card.def, correct: true },
+                    ...card.distractors.map(d => ({ text: d, correct: false }))
+                ]);
+
+                html += `<div class="card">
+                    <div class="meta-row">
+                        <span class="pill">${escHTML(card.field)}</span>
+                        <span class="pill gray">概念选择</span>
+                    </div>
+                    <div class="quiz-q">「${escHTML(card.term)}」的正确释义是？</div>
+                    <div id="examOptions">`;
+                options.forEach((opt, i) => {
+                    html += `<button class="opt" data-idx="${i}" data-correct="${opt.correct}" onclick="examAnswer(${i})">${escHTML(opt.text)}</button>`;
+                });
+                html += `</div><div id="examFeedback"></div></div>`;
+
+            } else {
+                // 场景应用题
+                const options = card.scOptions.map((opt, i) => ({
+                    text: opt,
+                    correct: i === card.scAnswer
+                }));
+
+                html += `<div class="card">
+                    <div class="meta-row">
+                        <span class="pill">${escHTML(card.field)}</span>
+                        <span class="pill purple">场景应用</span>
+                    </div>
+                    <div class="quiz-q">${escHTML(card.scenario)}</div>
+                    <div id="examOptions">`;
+                options.forEach((opt, i) => {
+                    html += `<button class="opt" data-idx="${i}" data-correct="${opt.correct}" onclick="examAnswer(${i})">${escHTML(opt.text)}</button>`;
+                });
+                html += `</div><div id="examFeedback"></div></div>`;
+            }
+
+            el.innerHTML = html;
+        }
+
+        function examAnswer(idx) {
+            const btns = document.querySelectorAll('#examOptions .opt');
+            const selected = btns[idx];
+            const correct = selected.dataset.correct === 'true';
+            const card = examState.cards[examState.currentIdx];
+
+            // 禁用所有选项 + 高亮
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (btn.dataset.correct === 'true') btn.classList.add('correct');
+                if (i === idx && !correct) btn.classList.add('wrong');
+            });
+
+            // 记录 + 更新 SRS
+            markStudied(card.id, correct);
+            examState.answered.push({ cardId: card.id, correct: correct, term: card.term });
+            examState.totalCount++;
+            if (correct) examState.correctCount++;
+
+            // 反馈区
+            const fb = document.getElementById('examFeedback');
+            const fbStyle = correct
+                ? 'background:var(--ok-soft);border-left:4px solid var(--ok)'
+                : 'background:var(--err-soft);border-left:4px solid var(--err)';
+
+            let fbHTML = `<div class="feedback" style="${fbStyle}">
+                <strong>${correct ? '回答正确！' : '回答错误'}</strong>
+                <div style="margin-top:8px"><strong>${escHTML(card.term)}</strong>：${escHTML(card.def)}</div>`;
+
+            if (!correct) {
+                // 错误时展示概念点破帮助理解
+                const shortReveal = card.reveal.length > 200 ? card.reveal.substring(0, 200) + '...' : card.reveal;
+                fbHTML += `<div style="margin-top:8px;color:var(--text-soft);font-size:13px">${escHTML(shortReveal)}</div>`;
+            }
+
+            fbHTML += `</div>
+            <div class="btn-row" style="margin-top:14px">
+                <button class="btn" onclick="examNext()">下一题 →</button>
+            </div>`;
+            fb.innerHTML = fbHTML;
+
+            updateBadge();
+        }
+
+        function examNext() {
+            examState.currentIdx++;
+            renderExamQuestion();
+        }
+
+        function renderExamResult() {
+            const el = document.getElementById('view-exam');
+            const st = examState;
+            if (!st || st.totalCount === 0) {
+                el.innerHTML = `<div class="hero"><h1>复习考试</h1><p>暂无考试记录</p></div>
+                    <div class="empty">请先完成学习或等待卡片到期。</div>`;
+                return;
+            }
+            const pct = st.totalCount > 0 ? (st.correctCount / st.totalCount * 100).toFixed(0) : 0;
+
+            let html = `<div class="hero">
+                <h1>考试完成</h1>
+                <p>正确率 ${pct}%（${st.correctCount}/${st.totalCount}）</p>
+            </div>
+            <div class="stat-grid" style="margin-bottom:20px">
+                <div class="stat"><div class="num" style="color:var(--ok)">${st.correctCount}</div><div class="lbl">正确</div></div>
+                <div class="stat"><div class="num" style="color:var(--err)">${st.totalCount - st.correctCount}</div><div class="lbl">错误</div></div>
+                <div class="stat"><div class="num">${pct}%</div><div class="lbl">正确率</div></div>
+            </div>`;
+
+            // 明细表
+            html += `<div class="card"><table><tr><th>词卡</th><th>结果</th></tr>`;
+            st.answered.forEach(a => {
+                html += `<tr><td>${escHTML(a.term)}</td><td><span class="tag ${a.correct ? 'done' : 'due'}">${a.correct ? '正确' : '错误'}</span></td></tr>`;
+            });
+            html += `</table></div>`;
+
+            html += `<div class="btn-row">
+                <button class="btn" onclick="renderExam()">再来一轮</button>
+                <button class="btn ghost" onclick="document.querySelector('[data-view=learn]').click()">返回学习</button>
+            </div>`;
+
+            // 保存考试日志
+            const log = JSON.parse(localStorage.getItem('hrbp_examLog') || '[]');
+            log.push({
+                date: new Date().toISOString(),
+                total: st.totalCount,
+                correct: st.correctCount,
+                details: st.answered
+            });
+            localStorage.setItem('hrbp_examLog', JSON.stringify(log));
+
+            el.innerHTML = html;
+        }
+
+        /* ==========================================================
+         *  view-progress  我的进度
+         * ========================================================== */
+        function renderProgress() {
+            const el = document.getElementById('view-progress');
+            const cards = JSON.parse(localStorage.getItem('hrbp_cards') || '[]');
+            const prog = JSON.parse(localStorage.getItem('hrbp_progress') || '[]');
+            const maxStage = _INTERVALS.length - 1;
+
+            const mastered = prog.filter(p => p.stageIndex >= maxStage).length;
+            const learning = prog.filter(p => p.stageIndex > 0 && p.stageIndex < maxStage).length;
+            const newCount = prog.filter(p => p.stageIndex === 0 && p.correctCount === 0).length;
+            const totalCorrect = prog.reduce((s, p) => s + (p.correctCount || 0), 0);
+            const totalWrong = prog.reduce((s, p) => s + (p.wrongCount || 0), 0);
+
+            let html = `<div class="hero"><h1>我的进度</h1><p>学习统计一览</p></div>
+            <div class="stat-grid" style="margin-bottom:20px">
+                <div class="stat"><div class="num">${cards.length}</div><div class="lbl">总词卡</div></div>
+                <div class="stat"><div class="num" style="color:var(--ok)">${mastered}</div><div class="lbl">已掌握</div></div>
+                <div class="stat"><div class="num" style="color:var(--warn)">${learning}</div><div class="lbl">学习中</div></div>
+                <div class="stat"><div class="num" style="color:var(--accent)">${newCount}</div><div class="lbl">未学习</div></div>
+                <div class="stat"><div class="num" style="color:var(--ok)">${totalCorrect}</div><div class="lbl">总正确</div></div>
+                <div class="stat"><div class="num" style="color:var(--err)">${totalWrong}</div><div class="lbl">总错误</div></div>
+            </div>`;
+
+            html += `<div class="card"><table><tr><th>词卡</th><th>领域</th><th>阶段</th><th>正确/错误</th><th>下次到期</th></tr>`;
+            prog.forEach(p => {
+                const card = cards.find(c => c.id === p.cardId);
+                if (!card) return;
+                let stageLabel, stageText;
+                if (p.stageIndex >= maxStage) {
+                    stageLabel = 'done'; stageText = '已掌握';
+                } else if (p.stageIndex > 0) {
+                    stageLabel = 'due'; stageText = '第' + (p.stageIndex + 1) + '阶段';
+                } else {
+                    stageLabel = 'new'; stageText = '未学习';
+                }
+                const dueDate = p.lastStudy ? new Date(p.nextDue).toLocaleDateString('zh-CN') : '-';
+                html += `<tr>
+                    <td><strong>${escHTML(card.term)}</strong></td>
+                    <td style="font-size:12px;color:var(--text-soft)">${escHTML(card.field)}</td>
+                    <td><span class="tag ${stageLabel}">${stageText}</span></td>
+                    <td>${p.correctCount || 0} / ${p.wrongCount || 0}</td>
+                    <td style="font-size:12px">${dueDate}</td>
+                </tr>`;
+            });
+            html += `</table></div>`;
+
+            // 导出/导入
+            html += `<div class="card">
+                <h3 style="margin-bottom:12px">数据备份</h3>
+                <div class="btn-row">
+                    <button class="btn small" onclick="doExport()">导出 JSON</button>
+                    <button class="btn ghost small" onclick="document.getElementById('importFile').click()">导入 JSON</button>
+                    <input type="file" id="importFile" accept=".json" style="display:none" onchange="doImport(event)">
+                    <button class="btn gray small" onclick="doReset()">重置所有数据</button>
+                </div>
+            </div>`;
+
+            el.innerHTML = html;
+        }
+
+        function doExport() {
+            const data = exportState();
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'hrbp-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('导出成功');
+        }
+
+        function doImport(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const ok = importState(e.target.result);
+                if (ok) {
+                    showToast('导入成功，页面将刷新');
+                    setTimeout(() => location.reload(), 800);
+                } else {
+                    showToast('导入失败，请检查文件格式');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function doReset() {
+            if (!confirm('确定要重置所有学习数据吗？此操作不可撤销。')) return;
+            localStorage.removeItem('hrbp_cards');
+            localStorage.removeItem('hrbp_progress');
+            localStorage.removeItem('hrbp_examLog');
+            localStorage.removeItem('hrbp_journal');
+            initStorage();
+            showToast('数据已重置');
+            setTimeout(() => location.reload(), 800);
+        }
+
+        /* ==========================================================
+         *  view-journal  工作日志（占位）
+         * ========================================================== */
+        function renderJournal() {
+            const el = document.getElementById('view-journal');
+            const journal = JSON.parse(localStorage.getItem('hrbp_journal') || '[]');
+
+            let html = `<div class="hero"><h1>工作日志</h1><p>记录每日工作心得与关联词卡</p></div>`;
+
+            html += `<div class="card">
+                <textarea id="journalInput" placeholder="今天的工作心得、遇到的管理问题、关联到的词卡概念..."></textarea>
+                <div class="btn-row" style="margin-top:10px">
+                    <button class="btn small" onclick="saveJournal()">保存日志</button>
+                </div>
+            </div>`;
+
+            if (journal.length > 0) {
+                journal.slice().reverse().forEach((entry, i) => {
+                    const dateStr = new Date(entry.date).toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+                    html += `<div class="journal-item">
+                        <div class="date">${dateStr}</div>
+                        <div class="body">${escHTML(entry.text)}</div>
+                    </div>`;
+                });
+            } else {
+                html += `<div class="empty">暂无日志，写下今天的第一篇吧。</div>`;
+            }
+
+            el.innerHTML = html;
+        }
+
+        function saveJournal() {
+            const input = document.getElementById('journalInput');
+            const text = input.value.trim();
+            if (!text) { showToast('请输入日志内容'); return; }
+            const journal = JSON.parse(localStorage.getItem('hrbp_journal') || '[]');
+            journal.push({ date: new Date().toISOString(), text: text });
+            localStorage.setItem('hrbp_journal', JSON.stringify(journal));
+            showToast('日志已保存');
+            renderJournal();
+        }
+
+        /* ==========================================================
+         *  view-manage  内容管理（占位）
+         * ========================================================== */
+        function renderManage() {
+            const el = document.getElementById('view-manage');
+            const cards = JSON.parse(localStorage.getItem('hrbp_cards') || '[]');
+
+            let html = `<div class="hero"><h1>内容管理</h1><p>查看与管理词卡库</p></div>`;
+
+            html += `<div class="card">
+                <div class="meta-row">
+                    <span class="pill">共 ${cards.length} 张词卡</span>
+                </div>
+                <table><tr><th>术语</th><th>领域</th><th>专家</th></tr>`;
+            cards.forEach(c => {
+                html += `<tr>
+                    <td><strong>${escHTML(c.term)}</strong></td>
+                    <td style="font-size:12px">${escHTML(c.field)}</td>
+                    <td style="font-size:12px;color:var(--text-soft)">${escHTML(c.expert)}</td>
+                </tr>`;
+            });
+            html += `</table></div>`;
+
+            html += `<div class="card">
+                <h3 style="margin-bottom:12px">数据操作</h3>
+                <div class="btn-row">
+                    <button class="btn small" onclick="doExport()">导出全部数据</button>
+                    <button class="btn ghost small" onclick="document.getElementById('importFile2').click()">导入数据</button>
+                    <input type="file" id="importFile2" accept=".json" style="display:none" onchange="doImport(event)">
+                    <button class="btn gray small" onclick="doReset()">重置为初始状态</button>
+                </div>
+            </div>`;
+
+            el.innerHTML = html;
+        }
+
+        /* ==========================================================
+         *  view-guide  使用说明（占位）
+         * ========================================================== */
+        function renderGuide() {
+            const el = document.getElementById('view-guide');
+            el.innerHTML = `<div class="hero"><h1>使用说明</h1><p>快速上手指南</p></div>
+            <div class="card">
+                <div class="section-label">学习流程</div>
+                <div style="font-size:15px;line-height:2">
+                    <strong>1. 今日学习</strong> — 每天打开页面，查看到期的新卡与复习卡。先阅读寓言故事，再逐步展开「顿悟过渡」和「概念点破」，最后标记掌握程度。<br>
+                    <strong>2. 复习考试</strong> — 对到期卡片进行多题型测试（概念选择 + 场景应用），答题后即时反馈，错误卡片会自动缩短复习间隔。<br>
+                    <strong>3. 工作日志</strong> — 记录每日工作心得，将管理实践与词卡概念关联。<br>
+                    <strong>4. 我的进度</strong> — 查看学习统计、每张卡片的掌握阶段与正确率。<br>
+                    <strong>5. 内容管理</strong> — 浏览词卡库、导出/导入数据备份。
+                </div>
+                <div class="section-label" style="margin-top:24px">记忆曲线</div>
+                <div style="font-size:15px;line-height:2">
+                    本工具基于<strong>艾宾浩斯间隔重复</strong>（Spaced Repetition System）设计。每张卡片有 5 个复习阶段，间隔分别为 <code>1 → 2 → 4 → 7 → 15</code> 天。<br>
+                    答对 → 进入下一阶段（间隔拉长）<br>
+                    答错 → 退回上一阶段（间隔缩短）<br>
+                    完成全部 5 阶段即标记为「已掌握」。
+                </div>
+                <div class="section-label" style="margin-top:24px">数据存储</div>
+                <div style="font-size:15px;line-height:2">
+                    所有数据存储在浏览器 <code>localStorage</code> 中，无需联网。建议定期通过「我的进度」或「内容管理」页面导出 JSON 备份，防止清除浏览器数据后丢失。
+                </div>
+                <div class="section-label" style="margin-top:24px">离线使用</div>
+                <div style="font-size:15px;line-height:2">
+                    本工具为纯前端单文件应用，双击 <code>HRBP每日学习.html</code> 即可在浏览器中离线运行，无需安装任何软件。
+                </div>
+            </div>`;
+        }
+
+        /* ---------- 初始渲染 ---------- */
+        renderLearn();
+        updateBadge();
+
+        /* ---------- PWA：Service Worker 注册 ---------- */
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => console.log('[SW] registered, scope:', reg.scope))
+                    .catch(err => console.warn('[SW] registration failed:', err));
+            });
+        }
+    </script>
+</body>
+
+</html>

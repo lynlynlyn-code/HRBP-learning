@@ -1,0 +1,25 @@
+{
+    "name": "HRBP 每日学习",
+    "short_name": "HRBP学习",
+    "description": "寓言词卡日推 + 艾宾浩斯记忆曲线复习考试",
+    "start_url": "./HRBP每日学习.html",
+    "display": "standalone",
+    "orientation": "portrait",
+    "background_color": "#f4f6f9",
+    "theme_color": "#0ea5e9",
+    "lang": "zh-CN",
+    "icons": [
+        {
+            "src": "icons/icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any maskable"
+        },
+        {
+            "src": "icons/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ]
+}
